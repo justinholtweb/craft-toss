@@ -1,0 +1,31 @@
+{% import "_includes/forms" as forms %}
+
+<p class="light">{{ 'Put `{{ craft.toss.agreement("terms") }}` in your form. The posted value is signed, so an acceptance record cannot be forged.'|t('toss') }}</p>
+
+{{ forms.textField({
+    label: 'Label'|t('toss'),
+    instructions: '`{policy}` becomes a link to the policy.'|t('toss'),
+    name: 'settings[label]',
+    value: settings.label ?? '',
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Required'|t('toss'),
+    name: 'settings[required]',
+    on: settings.required ?? true,
+}) }}
+
+<hr>
+
+{{ forms.lightswitchField({
+    label: 'Prompt for re-acceptance'|t('toss'),
+    instructions: 'Shows a bar to anybody who has not accepted a version that was published as requiring it.'|t('toss'),
+    name: 'settings[promptOutstanding]',
+    on: settings.promptOutstanding ?? true,
+}) }}
+
+{{ forms.textField({
+    label: 'Prompt message'|t('toss'),
+    name: 'settings[promptMessage]',
+    value: settings.promptMessage ?? '',
+}) }}

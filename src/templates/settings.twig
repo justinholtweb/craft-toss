@@ -1,0 +1,127 @@
+{% import "_includes/forms" as forms %}
+
+{{ forms.autosuggestField({
+    label: 'Policy URI format'|t('toss'),
+    instructions: 'Where published policies live. `{slug}` is replaced with the policy’s slug. Changing this does not move policies that already have a URL — a legal page people have linked to, and possibly agreed to, is not something to relocate as a side effect.'|t('toss'),
+    id: 'uriFormat',
+    name: 'uriFormat',
+    value: settings.uriFormat,
+    errors: settings.getErrors('uriFormat'),
+    suggestEnvVars: false,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Recompile automatically'|t('toss'),
+    instructions: 'Rebuild every policy when the questionnaire changes. Publishing stays deliberate either way.'|t('toss'),
+    id: 'autoCompile',
+    name: 'autoCompile',
+    on: settings.autoCompile,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Warn when a policy goes out of date'|t('toss'),
+    instructions: 'Compares what is published with what would be generated now, and flags the difference.'|t('toss'),
+    id: 'detectDrift',
+    name: 'detectDrift',
+    on: settings.detectDrift,
+}) }}
+
+<hr>
+
+<h2>{{ 'Front end'|t('toss') }}</h2>
+
+{{ forms.lightswitchField({
+    label: 'Place kit markup automatically'|t('toss'),
+    instructions: 'Injects the kits into every front-end page. Turn this off to place them yourself with `craft.toss.footerLinks()` and friends.'|t('toss'),
+    id: 'autoInject',
+    name: 'autoInject',
+    on: settings.autoInject,
+}) }}
+
+{{ forms.textareaField({
+    label: 'Skip these paths'|t('toss'),
+    instructions: 'One per line. `*` is a wildcard. Kit markup is not injected into a page whose URI matches.'|t('toss'),
+    id: 'excludedUris',
+    name: 'excludedUris',
+    value: settings.excludedUris is iterable ? settings.excludedUris|join("\n") : settings.excludedUris,
+    rows: 3,
+}) }}
+
+<hr>
+
+<h2>{{ 'Consent'|t('toss') }}</h2>
+
+{{ forms.textField({
+    label: 'Consent cookie name'|t('toss'),
+    id: 'consentCookieName',
+    name: 'consentCookieName',
+    value: settings.consentCookieName,
+    errors: settings.getErrors('consentCookieName'),
+}) }}
+
+{{ forms.textField({
+    label: 'Remember a decision for'|t('toss'),
+    instructions: 'Days.'|t('toss'),
+    id: 'consentCookieDays',
+    name: 'consentCookieDays',
+    value: settings.consentCookieDays,
+    size: 5,
+    errors: settings.getErrors('consentCookieDays'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Honour Global Privacy Control'|t('toss'),
+    instructions: 'Treat a `Sec-GPC: 1` header as an opt-out of the marketing category. California requires this of covered businesses.'|t('toss'),
+    id: 'honorGpc',
+    name: 'honorGpc',
+    on: settings.honorGpc,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Log consent decisions'|t('toss'),
+    instructions: 'Stores each decision against its token, so you can show that consent was given.'|t('toss'),
+    id: 'logConsent',
+    name: 'logConsent',
+    on: settings.logConsent,
+}) }}
+
+{{ forms.textField({
+    label: 'Keep consent records for'|t('toss'),
+    instructions: 'Days. 0 keeps them forever.'|t('toss'),
+    id: 'consentRetentionDays',
+    name: 'consentRetentionDays',
+    value: settings.consentRetentionDays,
+    size: 5,
+}) }}
+
+<hr>
+
+<h2>{{ 'Acceptances'|t('toss') }}</h2>
+
+{{ forms.lightswitchField({
+    label: 'Record a hash of the IP address'|t('toss'),
+    instructions: 'Hashed with your security key, so it can show that two acceptances came from the same address without storing the address itself.'|t('toss'),
+    id: 'recordIp',
+    name: 'recordIp',
+    on: settings.recordIp,
+}) }}
+
+{{ forms.textField({
+    label: 'Keep acceptance records for'|t('toss'),
+    instructions: 'Days. 0 keeps them forever, which is the default: an acceptance record exists to be produced years later.'|t('toss'),
+    id: 'acceptanceRetentionDays',
+    name: 'acceptanceRetentionDays',
+    value: settings.acceptanceRetentionDays,
+    size: 5,
+}) }}
+
+<hr>
+
+<div class="readable">
+    <p class="light">
+        {{ 'Toss generates legal texts from what you tell it. It is not legal advice, and no plugin can promise that a generated document satisfies a particular regulator. Have a lawyer read what it produces before you rely on it.'|t('toss') }}
+    </p>
+    <p class="light">
+        {{ 'Clause library version: {version}'|t('toss', {version: plugin.library.version()}) }}
+    </p>
+</div>

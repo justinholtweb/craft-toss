@@ -1,0 +1,37 @@
+{% extends "_layouts/cp" %}
+
+{% set title = 'Acceptances'|t('toss') %}
+{% set selectedSubnavItem = 'acceptances' %}
+
+{% block content %}
+    <p class="light">{{ 'Who agreed to what, and when. Each record points at one exact version — a policy changes, and what somebody agreed to does not.'|t('toss') }}</p>
+
+    {% if rows|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'Policy'|t('toss') }}</th>
+                    <th>{{ 'Live version'|t('toss') }}</th>
+                    <th>{{ 'Accepted it'|t('toss') }}</th>
+                    <th>{{ 'On an older version'|t('toss') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td><a href="{{ url('toss/acceptances/' ~ row.policy.id) }}"><strong>{{ row.policy.title }}</strong></a></td>
+                        <td>{{ row.policy.publishedVersionId ? 'v' ~ row.policy.versionNumber() : '—' }}</td>
+                        <td>{{ row.summary.current }}</td>
+                        <td>{{ row.summary.outdated }}</td>
+                        <td class="thin">
+                            <a class="btn small" href="{{ actionUrl('toss/acceptances/export', {policyId: row.policy.id}) }}">{{ 'Export CSV'|t('toss') }}</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ 'No policies yet.'|t('toss') }}</p>
+    {% endif %}
+{% endblock %}

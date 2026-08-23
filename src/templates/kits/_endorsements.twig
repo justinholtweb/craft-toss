@@ -1,0 +1,29 @@
+{% import "_includes/forms" as forms %}
+
+<p class="light">{{ 'The FTC expects a material connection to be disclosed near the claim, not only on a page nobody opens.'|t('toss') }}</p>
+
+{{ forms.textareaField({label: 'Disclosure'|t('toss'), name: 'settings[message]', value: settings.message ?? '', rows: 2}) }}
+{{ forms.textField({label: 'Link text'|t('toss'), name: 'settings[linkText]', value: settings.linkText ?? ''}) }}
+
+{{ forms.selectField({
+    label: 'Where'|t('toss'),
+    instructions: 'Start puts it after the first `<h1>`; end puts it before the last `</article>`. If neither is in your template nothing is inserted, and the audit says so — Toss will not guess at a `<div>`.'|t('toss'),
+    name: 'settings[position]',
+    options: {start: 'Start of the post'|t('toss'), end: 'End of the post'|t('toss')},
+    value: settings.position ?? 'start',
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Insert automatically'|t('toss'),
+    instructions: 'Turn off to place it yourself with `craft.toss.disclosure()`.'|t('toss'),
+    name: 'settings[automatic]',
+    on: settings.automatic ?? true,
+}) }}
+
+{{ forms.checkboxGroupField({
+    label: 'Sections'|t('toss'),
+    instructions: 'Leave everything unticked for all entries.'|t('toss'),
+    name: 'settings[sections]',
+    options: sections|map(s => {label: s.name, value: s.handle}),
+    values: settings.sections ?? [],
+}) }}

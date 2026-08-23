@@ -1,0 +1,45 @@
+{% extends "_layouts/cp" %}
+
+{% set title = '{name} — what changed'|t('toss', {name: policy.title}) %}
+{% set selectedSubnavItem = 'policies' %}
+{% set crumbs = [
+    {label: 'Policies'|t('toss'), url: url('toss/policies')},
+    {label: policy.title, url: url('toss/policies/' ~ policy.id)},
+] %}
+
+{% block content %}
+    <p class="light">
+        {{ 'Comparing {from} with {to}.'|t('toss', {
+            from: from ? 'v' ~ from.num : 'nothing'|t('toss'),
+            to: to.num ? 'v' ~ to.num : 'what would be generated now'|t('toss'),
+        }) }}
+    </p>
+
+    {% if reasons|length %}
+        <div class="pane" style="margin-bottom:16px;">
+            <h3>{{ 'Why it differs'|t('toss') }}</h3>
+            <p class="light">{{ 'A text diff shows you that something moved. This shows you what moved it.'|t('toss') }}</p>
+            <ul>
+                {% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% set changed = rows|filter(r => r.type != 'same')|length %}
+
+    {% if changed == 0 %}
+        <p>{{ 'No difference.'|t('toss') }}</p>
+    {% else %}
+        <div class="toss-diff readable">
+            {% for row in rows %}
+                {% if row.type == 'added' %}
+                    <p style="background:#e6f7ec;padding:2px 6px;margin:0;">+ {{ row.text }}</p>
+                {% elseif row.type == 'removed' %}
+                    <p style="background:#fdeaea;padding:2px 6px;margin:0;text-decoration:line-through;">− {{ row.text }}</p>
+                {% else %}
+                    <p class="light" style="padding:2px 6px;margin:0;">{{ row.text }}</p>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

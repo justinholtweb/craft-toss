@@ -1,0 +1,36 @@
+{% import "_includes/forms" as forms %}
+
+{{ forms.textField({
+    label: 'Heading'|t('toss'),
+    instructions: 'Optional text before the links.'|t('toss'),
+    name: 'settings[heading]',
+    value: settings.heading ?? '',
+}) }}
+
+{{ forms.textField({
+    label: 'Separator'|t('toss'),
+    name: 'settings[separator]',
+    value: settings.separator ?? '·',
+    size: 4,
+}) }}
+
+{{ forms.selectField({
+    label: 'Alignment'|t('toss'),
+    name: 'settings[align]',
+    options: {left: 'Left'|t('toss'), center: 'Centre'|t('toss'), right: 'Right'|t('toss')},
+    value: settings.align ?? 'center',
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Open in a new tab'|t('toss'),
+    name: 'settings[newTab]',
+    on: settings.newTab ?? false,
+}) }}
+
+{{ forms.checkboxGroupField({
+    label: 'Which policies'|t('toss'),
+    instructions: 'Leave everything unticked to link to all published policies. Only published ones are ever linked — a footer link to a draft is a 404 in the first place anybody looks.'|t('toss'),
+    name: 'settings[policies]',
+    options: policies|map(p => {label: p.title, value: p.handle}),
+    values: settings.policies ?? [],
+}) }}

@@ -1,0 +1,44 @@
+{% extends "_layouts/cp" %}
+
+{% set title = 'Audit'|t('toss') %}
+{% set selectedSubnavItem = 'audit' %}
+
+{% block content %}
+    {% if findings|length %}
+        {% for finding in findings %}
+            <div class="pane" style="margin-bottom:12px;">
+                <h3 style="margin:0 0 4px;">
+                    {% if finding.severity == 'critical' %}<span class="status pending" style="background:#cf1124;"></span>
+                    {% elseif finding.severity == 'warning' %}<span class="status pending"></span>
+                    {% else %}<span class="status"></span>{% endif %}
+                    {{ finding.title }}
+                </h3>
+                <p style="margin:0 0 6px;">{{ finding.detail }}</p>
+                <p class="light" style="margin:0 0 8px;">{{ finding.remedy }}</p>
+                {% if finding.url %}
+                    <a class="btn small" href="{{ finding.url }}">{{ finding.urlLabel ?? 'Fix'|t('toss') }}</a>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="pane">
+            <h3>{{ 'Nothing to report'|t('toss') }}</h3>
+            <p class="light">{{ 'Which is not the same as legal advice. Toss checks what it can see; a lawyer checks the rest.'|t('toss') }}</p>
+        </div>
+    {% endif %}
+
+    <hr>
+
+    <h2>{{ 'What applies to you'|t('toss') }}</h2>
+    {% if regimes|length %}
+        <ul>
+            {% for key in regimes %}
+                <li><strong>{{ allRegimes[key].name }}</strong> — {{ allRegimes[key].description }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="light">{{ 'Nothing yet — answer the questionnaire.'|t('toss') }}</p>
+    {% endif %}
+
+    <p class="light">{{ 'Clause library version {version}. Running `composer update` is how the texts get better as the law moves.'|t('toss', {version: libraryVersion}) }}</p>
+{% endblock %}

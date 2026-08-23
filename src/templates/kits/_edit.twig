@@ -1,0 +1,43 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = kit.displayName() %}
+{% set selectedSubnavItem = 'kits' %}
+{% set crumbs = [{label: 'Kits'|t('toss'), url: url('toss/kits')}] %}
+{% set fullPageForm = true %}
+
+{% block actionButton %}
+    <button type="submit" class="btn submit">{{ 'Save'|t('toss') }}</button>
+{% endblock %}
+
+{% block content %}
+    {{ actionInput('toss/kits/save') }}
+    {{ redirectInput('toss/kits/' ~ handle) }}
+    {{ hiddenInput('handle', handle) }}
+
+    <p class="light">{{ kit.description() }}</p>
+
+    {% if kit.isPro() and not plugin.isPro() %}
+        <div class="pane" style="margin-bottom:16px;">
+            <p>{{ 'This kit needs Toss Pro. You can configure it now; it will not render until the licence is in place.'|t('toss') }}</p>
+        </div>
+    {% endif %}
+
+    {{ forms.lightswitchField({
+        label: 'Enabled'|t('toss'),
+        name: 'enabled',
+        on: kit.settings.enabled ?? false,
+    }) }}
+
+    <hr>
+
+    {# `only` keeps a kit partial from quietly depending on whatever else happens to be in scope,
+       so everything it needs is listed here. #}
+    {% include kit.settingsTemplate() ignore missing with {
+        kit: kit,
+        settings: kit.settings,
+        plugin: plugin,
+        policies: policies,
+        sections: sections,
+    } only %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = script.id ? script.name : 'New tag'|t('toss') %}
+{% set selectedSubnavItem = 'scripts' %}
+{% set crumbs = [{label: 'Scripts'|t('toss'), url: url('toss/scripts')}] %}
+{% set fullPageForm = true %}
+
+{% block actionButton %}
+    <button type="submit" class="btn submit">{{ 'Save'|t('toss') }}</button>
+{% endblock %}
+
+{% block content %}
+    {{ actionInput('toss/scripts/save') }}
+    {{ redirectInput('toss/scripts') }}
+    {{ hiddenInput('scriptId', script.id) }}
+
+    {{ forms.textField({label: 'Name'|t('toss'), name: 'name', value: script.name, required: true}) }}
+
+    {{ forms.selectField({
+        label: 'Category'|t('toss'),
+        instructions: 'What consent gates this on. A tag in the wrong category is the one bug in a consent system that matters.'|t('toss'),
+        name: 'category',
+        options: categories|map(c => {label: c|title, value: c}),
+        value: script.category,
+    }) }}
+
+    {{ forms.selectField({
+        label: 'Where it goes'|t('toss'),
+        name: 'placement',
+        options: {head: '<head>', body: 'End of <body>', none: 'Nowhere — this entry only documents cookies'|t('toss')},
+        value: script.placement,
+    }) }}
+
+    {% if preset %}
+        <div class="field">
+            <div class="heading"><label>{{ 'Code'|t('toss') }}</label></div>
+            <div class="instructions"><p>{{ 'Comes from the shipped library, so a change at the vendor’s end arrives with a `composer update` rather than fifty support emails.'|t('toss') }}</p></div>
+            <pre class="code" style="overflow:auto;max-height:180px;">{{ script.code }}</pre>
+        </div>
+
+        {% for name, label in preset.params ?? {} %}
+            {{ forms.textField({
+                label: label,
+                name: 'params[' ~ name ~ ']',
+                value: script.params[name] ?? '',
+            }) }}
+        {% endfor %}
+    {% else %}
+        {{ forms.textareaField({
+            label: 'Code'|t('toss'),
+            instructions: 'The markup to inject once its category is granted. `{{ name }}` is replaced from the parameters below.'|t('toss'),
+            name: 'code',
+            value: script.code,
+            rows: 6,
+            class: 'code',
+        }) }}
+    {% endif %}
+
+    {{ forms.textField({
+        label: 'Cookies it sets'|t('toss'),
+        instructions: 'Comma separated. These appear in the generated cookie table.'|t('toss'),
+        name: 'cookies',
+        value: script.cookies|join(', '),
+    }) }}
+
+    {{ forms.textField({
+        label: 'What it does'|t('toss'),
+        instructions: 'One sentence, for the cookie policy.'|t('toss'),
+        name: 'purpose',
+        value: script.purpose,
+    }) }}
+
+    {{ forms.textField({label: 'Their privacy policy'|t('toss'), name: 'privacyUrl', value: script.privacyUrl, type: 'url'}) }}
+
+    {{ forms.selectField({
+        label: 'Applies to'|t('toss'),
+        name: 'siteId',
+        options: [{label: 'All sites'|t('toss'), value: ''}]|merge(sites|map(s => {label: s.name, value: s.id})),
+        value: script.siteId,
+    }) }}
+
+    {{ forms.lightswitchField({label: 'Enabled'|t('toss'), name: 'enabled', on: script.enabled}) }}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% import "_includes/forms" as forms %}
+
+<p class="light">{{ 'This bar tells people; it does not ask them. If the cookie consent kit is on, this one stays out of the way — two bars saying different things is not a configuration.'|t('toss') }}</p>
+
+{{ forms.textareaField({label: 'Message'|t('toss'), name: 'settings[message]', value: settings.message ?? '', rows: 2}) }}
+{{ forms.textField({label: 'Button'|t('toss'), name: 'settings[buttonText]', value: settings.buttonText ?? ''}) }}
+{{ forms.textField({label: 'Link text'|t('toss'), name: 'settings[linkText]', value: settings.linkText ?? ''}) }}
+{{ forms.selectField({
+    label: 'Position'|t('toss'),
+    name: 'settings[position]',
+    options: {top: 'Top'|t('toss'), bottom: 'Bottom'|t('toss')},
+    value: settings.position ?? 'bottom',
+}) }}

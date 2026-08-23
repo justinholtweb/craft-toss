@@ -1,0 +1,51 @@
+{% extends "_layouts/cp" %}
+
+{% set title = '{name} — versions'|t('toss', {name: policy.title}) %}
+{% set selectedSubnavItem = 'policies' %}
+{% set crumbs = [
+    {label: 'Policies'|t('toss'), url: url('toss/policies')},
+    {label: policy.title, url: url('toss/policies/' ~ policy.id)},
+] %}
+
+{% block content %}
+    <p class="light">{{ 'Every published version is kept exactly as it went out. This is the text somebody agreed to, not the text as it now reads.'|t('toss') }}</p>
+
+    {% if versions|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'Version'|t('toss') }}</th>
+                    <th>{{ 'Published'|t('toss') }}</th>
+                    <th>{{ 'By'|t('toss') }}</th>
+                    <th>{{ 'Note'|t('toss') }}</th>
+                    <th>{{ 'Re-acceptance'|t('toss') }}</th>
+                    <th>{{ 'Accepted by'|t('toss') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for version in versions %}
+                    <tr>
+                        <td>
+                            <strong>v{{ version.num }}</strong>
+                            {% if policy.publishedVersionId == version.id %}<span class="status live"></span> <span class="light">{{ 'live'|t('toss') }}</span>{% endif %}
+                        </td>
+                        <td>{{ version.dateCreated }}</td>
+                        <td>
+                            {%- set publisher = version.publishedBy ? craft.users.id(version.publishedBy).status(null).one() : null -%}
+                            {{ publisher ? publisher.username : '—' }}
+                        </td>
+                        <td>{{ version.note ?? '—' }}</td>
+                        <td>{{ version.requiresAcceptance ? 'Required'|t('toss') : '—' }}</td>
+                        <td>{{ plugin.acceptance.countForPolicy(policy, version.id) }}</td>
+                        <td class="thin">
+                            <a class="btn small" href="{{ url('toss/policies/' ~ policy.id ~ '/diff', {from: version.id}) }}">{{ 'Diff'|t('toss') }}</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ 'This policy has never been published.'|t('toss') }}</p>
+    {% endif %}
+{% endblock %}

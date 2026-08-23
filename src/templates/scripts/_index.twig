@@ -1,0 +1,80 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = 'Scripts'|t('toss') %}
+{% set selectedSubnavItem = 'scripts' %}
+
+{% block content %}
+    <p class="light">{{ 'This inventory is what makes the cookie policy true and what consent gates. A tag pasted into a template appears in neither.'|t('toss') }}</p>
+
+    {% if scripts|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'Tag'|t('toss') }}</th>
+                    <th>{{ 'Category'|t('toss') }}</th>
+                    <th>{{ 'Cookies'|t('toss') }}</th>
+                    <th>{{ 'Where'|t('toss') }}</th>
+                    <th>{{ 'State'|t('toss') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for script in scripts %}
+                    <tr>
+                        <td>
+                            <a href="{{ url('toss/scripts/' ~ script.id) }}"><strong>{{ script.name }}</strong></a>
+                            <div class="light code">{{ script.key }}</div>
+                        </td>
+                        <td>
+                            {{ script.category }}
+                            {% if script.isNecessary() %}<span class="light">({{ 'always on'|t('toss') }})</span>{% endif %}
+                        </td>
+                        <td class="code">{{ script.cookies|length ? script.cookies|join(', ') : '—' }}</td>
+                        <td>{{ script.siteId ? 'This site'|t('toss') : 'All sites'|t('toss') }}</td>
+                        <td>
+                            {% if script.enabled %}<span class="status live"></span> {{ 'On'|t('toss') }}
+                            {% else %}<span class="status"></span> {{ 'Off'|t('toss') }}{% endif %}
+                        </td>
+                        <td class="thin">
+                            <a class="btn small" href="{{ url('toss/scripts/' ~ script.id) }}">{{ 'Edit'|t('toss') }}</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <hr>
+
+    <h2>{{ 'Add a known tag'|t('toss') }}</h2>
+    <p class="light">{{ 'Presets come with the right category, the cookies they set, and the vendor’s privacy policy already filled in — so the cookie table is right without anybody researching it.'|t('toss') }}</p>
+
+    <div>
+        {% for key, preset in presets %}
+            {% if key not in installed %}
+                <form method="post" accept-charset="UTF-8" class="pane" style="margin-bottom:8px;">
+                    {{ csrfInput() }}
+                    {{ actionInput('toss/scripts/add-preset') }}
+                    {{ hiddenInput('preset', key) }}
+                    <strong>{{ preset.name }}</strong>
+                    <span class="light">— {{ preset.category }}</span>
+                    {% if preset.note is defined %}<p class="light" style="margin:4px 0;">{{ preset.note }}</p>{% endif %}
+                    <button type="submit" class="btn small submit">{{ 'Add'|t('toss') }}</button>
+                </form>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <hr>
+
+    <div style="display:flex;gap:8px;">
+        <a class="btn" href="{{ url('toss/scripts/new') }}">{{ 'Add your own tag'|t('toss') }}</a>
+        <form method="post" accept-charset="UTF-8">
+            {{ csrfInput() }}
+            {{ actionInput('toss/scripts/bump-revision') }}
+            {{ redirectInput('toss/scripts') }}
+            <button type="submit" class="btn">{{ 'Ask everyone for consent again'|t('toss') }}</button>
+        </form>
+    </div>
+{% endblock %}

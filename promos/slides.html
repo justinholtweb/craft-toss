@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<!-- handmade: hand-tuned deck -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toss — Plugin Store promos</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --charcoal: #0f0f1a;
+    --charcoal-light: #1a1a2e;
+    --charcoal-lighter: #252540;
+    --accent: #A8267A;
+    --accent-light: #D4569F;
+    --gold: #ffd166;
+    --off-white: #f0f0f5;
+  }
+
+  html { background: #000; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--off-white);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- slide shell ---------------------------------------------------- */
+  .slide {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 85% 15%, rgba(168, 38, 122, 0.24) 0%, transparent 40%),
+      radial-gradient(ellipse at 65% 5%,  rgba(212, 86, 159, 0.15) 0%, transparent 35%),
+      radial-gradient(ellipse at 15% 85%, rgba(255, 209, 102, 0.07) 0%, transparent 40%),
+      radial-gradient(ellipse at 35% 95%, rgba(168, 38, 122, 0.10) 0%, transparent 35%),
+      linear-gradient(135deg, #0f0f1a 0%, #1a1020 30%, #1d1224 60%, #0f0f1a 100%);
+  }
+
+  /* Oversized watermark, echoing the app icon */
+  .slide::after {
+    content: '';
+    position: absolute;
+    top: -18%;
+    left: -12%;
+    width: 1180px;
+    height: 1180px;
+    background: url('assets/watermark.svg') no-repeat center / contain;
+    opacity: 0.05;
+    pointer-events: none;
+  }
+
+  /* Hairline along the top edge */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light), var(--gold), var(--accent));
+    z-index: 5;
+  }
+
+  .inner {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    padding: 118px 130px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ---- type ------------------------------------------------------------ */
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: rgba(240, 240, 245, 0.62);
+    margin-bottom: 34px;
+  }
+  .eyebrow .rule {
+    width: 58px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent-light);
+  }
+
+  h1, h2 {
+    font-family: 'Jersey 20', sans-serif;
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: 0.005em;
+  }
+
+  .gradient-text {
+    background: linear-gradient(100deg, #A8267A 0%, #D4569F 38%, #ffd166 68%, #A8267A 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .lede {
+    font-size: 34px;
+    line-height: 1.5;
+    color: rgba(240, 240, 245, 0.72);
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+
+  /* ---- cover slide ----------------------------------------------------- */
+  .cover .inner { gap: 90px; }
+  .cover .copy { flex: 1 1 auto; }
+  .cover h1 { font-size: 210px; margin-bottom: 26px; }
+  .cover .tagline {
+    font-family: 'Jersey 20', sans-serif;
+    font-size: 60px;
+    line-height: 1.02;
+    color: var(--off-white);
+    margin-bottom: 40px;
+    max-width: 19ch;
+  }
+  .cover .lede { max-width: 30ch; font-size: 30px; }
+
+  .cover .mark {
+    flex: 0 0 auto;
+    width: 540px;
+    height: 540px;
+    filter: drop-shadow(14px 14px 0 rgba(0, 0, 0, 0.35));
+  }
+  .cover .mark img { width: 100%; height: 100%; display: block; }
+
+  .badges { display: flex; gap: 16px; margin-top: 52px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 26px;
+    font-size: 22px;
+    font-weight: 500;
+    color: rgba(240, 240, 245, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 999px;
+  }
+  .badge .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent-light);
+  }
+
+  /* ---- the before/after statement -------------------------------------- */
+  .statement .inner { flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .statement .eyebrow { justify-content: center; }
+  .swap { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 8px; }
+  .swap .caption {
+    font-size: 26px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(240, 240, 245, 0.42);
+  }
+  .swap .before {
+    font-size: 92px;
+    color: rgba(240, 240, 245, 0.34);
+    letter-spacing: 0.02em;
+  }
+  .swap .arrow {
+    width: 4px;
+    height: 62px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(212,86,159,0.15), var(--accent-light));
+    position: relative;
+  }
+  .swap .arrow::after {
+    content: '';
+    position: absolute;
+    left: 50%; bottom: -4px;
+    width: 18px; height: 18px;
+    transform: translateX(-50%) rotate(45deg);
+    border-right: 4px solid var(--accent-light);
+    border-bottom: 4px solid var(--accent-light);
+    border-radius: 2px;
+  }
+  .swap .after {
+    font-size: 150px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .statement .lede { margin-top: 40px; max-width: 34ch; font-size: 32px; }
+
+  /* ---- feature slides -------------------------------------------------- */
+  .feature .inner { align-items: center; }
+  .feature .copy { width: 780px; flex: 0 0 780px; }
+  .feature h2 { font-size: 108px; margin-bottom: 30px; }
+  .feature .lede { max-width: 26ch; }
+
+  .points {
+    list-style: none;
+    margin-top: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    font-size: 25px;
+    line-height: 1.4;
+    color: rgba(240, 240, 245, 0.6);
+  }
+  .points li .tick {
+    flex: 0 0 auto;
+    margin-top: 9px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent-light);
+  }
+
+  /* Right-hand panel shared by the token, bucket, flow and table slides */
+  .panel {
+    position: absolute;
+    top: 50%;
+    left: 900px;
+    right: 130px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  /* ---- format tokens --------------------------------------------------- */
+  .token-row {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 34px 38px;
+    border-radius: 16px;
+    background: rgba(37, 37, 64, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .token-row .fmt { font-size: 32px; color: rgba(240, 240, 245, 0.55); flex: 1 1 auto; }
+  .token-row .to { color: var(--accent-light); font-size: 30px; flex: 0 0 auto; }
+  .token-row .val { font-size: 34px; color: var(--off-white); flex: 0 0 auto; }
+
+  /* ---- reset buckets --------------------------------------------------- */
+  .buckets { display: flex; gap: 22px; }
+  .bucket {
+    flex: 1 1 0;
+    padding: 38px 30px;
+    border-radius: 18px;
+    background: rgba(37, 37, 64, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+  }
+  .bucket .period {
+    font-size: 26px;
+    letter-spacing: 0.1em;
+    color: rgba(240, 240, 245, 0.5);
+    margin-bottom: 20px;
+  }
+  .bucket .count {
+    font-family: 'Jersey 20', sans-serif;
+    font-size: 92px;
+    line-height: 1;
+    color: var(--accent-light);
+  }
+  .bucket .label { font-size: 21px; color: rgba(240, 240, 245, 0.4); margin-top: 16px; }
+  .bucket.fresh .count { color: var(--gold); }
+
+  .note {
+    font-size: 24px;
+    line-height: 1.5;
+    color: rgba(240, 240, 245, 0.45);
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* ---- allocation flow -------------------------------------------------- */
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: 28px 34px;
+    border-radius: 16px;
+    background: rgba(37, 37, 64, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .step .num {
+    flex: 0 0 auto;
+    width: 58px; height: 58px;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: var(--accent);
+    font-family: 'Jersey 20', sans-serif;
+    font-size: 38px;
+    color: #fff;
+  }
+  .step .label { display: block; font-size: 29px; font-weight: 600; color: var(--off-white); }
+  .step .sub { display: block; font-size: 21px; color: rgba(240, 240, 245, 0.55); margin-top: 6px; }
+
+  .lock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 23px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(240, 240, 245, 0.42);
+  }
+  .lock .bar { flex: 1 1 auto; height: 1px; background: rgba(255,255,255,0.1); }
+
+  /* ---- backfill table --------------------------------------------------- */
+  .sheet {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+  }
+  .sheet .head {
+    display: flex;
+    padding: 26px 38px;
+    background: rgba(168, 38, 122, 0.18);
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(240, 240, 245, 0.6);
+  }
+  .sheet .row {
+    display: flex;
+    padding: 26px 38px;
+    background: rgba(37, 37, 64, 0.55);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 31px;
+  }
+  .sheet .c1 { flex: 0 0 300px; color: rgba(240, 240, 245, 0.4); }
+  .sheet .c2 { flex: 0 0 70px; color: var(--accent-light); }
+  .sheet .c3 { flex: 1 1 auto; color: var(--off-white); }
+
+  /* ---- terminal --------------------------------------------------------- */
+  .term {
+    position: absolute;
+    top: 50%;
+    left: 900px;
+    right: -110px;
+    transform: translateY(-50%);
+    border-radius: 14px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); }
+  .term .chrome {
+    height: 44px;
+    background: #2a2a3e;
+    background-image:
+      radial-gradient(circle at 26px 22px, #ff5f57 6.5px, transparent 7px),
+      radial-gradient(circle at 52px 22px, #ffbd2e 6.5px, transparent 7px),
+      radial-gradient(circle at 78px 22px, #28ca42 6.5px, transparent 7px);
+  }
+  .term .body {
+    background: #12121f;
+    padding: 42px 44px;
+    font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 25px;
+    line-height: 2.0;
+  }
+  .term .prompt { color: var(--accent-light); }
+  .term .cmd { color: var(--off-white); }
+  .term .out { color: rgba(240, 240, 245, 0.45); }
+  .term .ok { color: #4ade80; }
+  .term .warn { color: var(--gold); }
+  .term .blank { display: block; height: 20px; }
+
+  /* ---- footer lockup --------------------------------------------------- */
+  .footer {
+    position: absolute;
+    left: 130px;
+    bottom: 62px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 22px;
+    letter-spacing: 0.06em;
+    color: rgba(240, 240, 245, 0.4);
+  }
+  .footer img { width: 40px; height: 40px; border-radius: 9px; }
+  .footer b { color: rgba(240, 240, 245, 0.72); font-weight: 600; }
+
+
+  /* `.points li` is a flex container, so any text run either side of an inline tag becomes its
+     own flex item and picks up the 16px gap on both sides. Every point keeps its text in one
+     `.t`, and inline tags nest inside that. */
+  .points li .t { flex: 1 1 auto; }
+
+  /* `background-clip: text` clips to the line box, so a gradient headline with a descender needs
+     a line-height above 1 or the tails of p, y and g are cut off. The cover word has none; this
+     one is a URL and has three. */
+  .swap .after { line-height: 1.15; font-size: 118px; }
+  .swap .before { font-size: 76px; }
+
+  /* Wider first column: the drift sheet names a source, not a seven-character reference. */
+  .sheet.drift .c1 { flex: 0 0 360px; color: rgba(240, 240, 245, 0.6); }
+  .sheet.drift .row { font-size: 27px; }
+
+  /* Only render the requested slide when screenshotting */
+  body.single .slide { display: none; }
+  body.single .slide.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Cover ============================================================ -->
+<section class="slide cover" data-n="1">
+  <div class="inner">
+    <div class="copy">
+      <div class="eyebrow"><span class="rule"></span> Craft CMS 5</div>
+      <h1 class="gradient-text">Toss</h1>
+      <p class="tagline">Terms and privacy policies you did not have to write.</p>
+      <p class="lede">Generated from what your business actually does, kept current as the law moves, and wired into the site.</p>
+      <div class="badges">
+        <span class="badge"><span class="dot"></span> Lite free &nbsp;·&nbsp; Pro $79</span>
+        <span class="badge">Craft 5.3+ · PHP 8.2+ · no dependencies</span>
+      </div>
+    </div>
+    <div class="mark"><img src="assets/icon.svg" alt=""></div>
+  </div>
+</section>
+
+<!-- 2 · The swap ========================================================= -->
+<section class="slide statement" data-n="2">
+  <div class="inner">
+    <div class="eyebrow"><span class="rule"></span> The whole idea</div>
+    <div class="swap">
+      <span class="caption">What the launch list says</span>
+      <span class="before mono">TODO: privacy policy</span>
+      <span class="arrow"></span>
+      <span class="caption">What Toss puts there</span>
+      <span class="after mono gradient-text">/legal/privacy-policy</span>
+    </div>
+    <p class="lede">Nobody should write a privacy policy. Answer questions about your business and the
+      document follows — from a clause library that ships with the plugin.</p>
+  </div>
+  <div class="footer"><img src="assets/icon.svg" alt=""> <b>Toss</b> &nbsp;·&nbsp; justinholt.com/plugins/craft-toss</div>
+</section>
+
+<!-- 3 · Regimes are derived ============================================= -->
+<section class="slide feature" data-n="3">
+  <div class="inner">
+    <div class="copy">
+      <div class="eyebrow"><span class="rule"></span> The questionnaire</div>
+      <h2>You answer,<br>it decides</h2>
+      <p class="lede">Nobody knows if the CPRA covers them. Everybody knows if they sell to Californians.</p>
+      <ul class="points">
+        <li><span class="tick"></span><span class="t">About seventy questions, in plain English</span></li>
+        <li><span class="tick"></span><span class="t">Questions that stop applying are blanked, not hidden</span></li>
+        <li><span class="tick"></span><span class="t">Eleven document types, from one set of answers</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="token-row"><span class="fmt">Sell to Californians?</span><span class="to">&rarr;</span><span class="val">CCPA / CPRA</span></div>
+    <div class="token-row"><span class="fmt">Users post content?</span><span class="to">&rarr;</span><span class="val">DMCA &sect;512</span></div>
+    <div class="token-row"><span class="fmt">Affiliate links?</span><span class="to">&rarr;</span><span class="val">FTC endorsements</span></div>
+    <div class="token-row"><span class="fmt">Audience under 13?</span><span class="to">&rarr;</span><span class="val">COPPA</span></div>
+  </div>
+  <div class="footer"><img src="assets/icon.svg" alt=""> <b>Toss</b> &nbsp;·&nbsp; justinholt.com/plugins/craft-toss</div>
+</section>
+
+<!-- 4 · Consent that gates ============================================== -->
+<section class="slide feature" data-n="4">
+  <div class="inner">
+    <div class="copy">
+      <div class="eyebrow"><span class="rule"></span> Cookie consent</div>
+      <h2>Consent that<br>actually gates</h2>
+      <p class="lede">A banner that lets Analytics fire anyway breaks a promise in writing, on every page.</p>
+      <ul class="points">
+        <li><span class="tick"></span><span class="t">Fourteen vendor presets, categorised for you</span></li>
+        <li><span class="tick"></span><span class="t">Decline weighted the same as accept</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="lock"><span class="bar"></span> No decision yet <span class="bar"></span></div>
+    <div class="step"><span class="num">1</span><span><b class="label">The tag lives in the inventory</b><span class="sub">As data — which is also what writes the cookie table</span></span></div>
+    <div class="step"><span class="num">2</span><span><b class="label">The page renders it inert</b><span class="sub">Into JSON that cannot execute and cannot break out</span></span></div>
+    <div class="step"><span class="num">3</span><span><b class="label">The visitor chooses</b><span class="sub">Category by category, or all, or none</span></span></div>
+    <div class="step"><span class="num">4</span><span><b class="label">Only what was granted runs</b><span class="sub">Promoted in place, without a reload</span></span></div>
+    <div class="lock"><span class="bar"></span> Analytics granted <span class="bar"></span></div>
+  </div>
+  <div class="footer"><img src="assets/icon.svg" alt=""> <b>Toss</b> &nbsp;·&nbsp; justinholt.com/plugins/craft-toss</div>
+</section>
+
+<!-- 5 · The acceptance record =========================================== -->
+<section class="slide feature" data-n="5">
+  <div class="inner">
+    <div class="copy">
+      <div class="eyebrow"><span class="rule"></span> Acceptance</div>
+      <h2>A contract<br>with a date</h2>
+      <p class="lede">An acceptance points at one exact version. A policy changes; what somebody agreed to does not.</p>
+      <ul class="points">
+        <li><span class="tick"></span><span class="t">Signed checkbox — a record cannot be forged</span></li>
+        <li><span class="tick"></span><span class="t">Hashed IP, never the address itself</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="buckets">
+      <div class="bucket">
+        <div class="period mono">v1 · 12 Mar</div>
+        <div class="count">418</div>
+        <div class="label">accepted it</div>
+      </div>
+      <div class="bucket">
+        <div class="period mono">v2 · 04 Jun</div>
+        <div class="count">1206</div>
+        <div class="label">accepted it</div>
+      </div>
+      <div class="bucket fresh">
+        <div class="period mono">v3 · today</div>
+        <div class="count">0</div>
+        <div class="label">awaiting</div>
+      </div>
+    </div>
+    <p class="note">Which answers both questions a lawyer eventually asks: what did this customer agree to,
+      and who has not accepted the current terms.</p>
+  </div>
+  <div class="footer"><img src="assets/icon.svg" alt=""> <b>Toss</b> &nbsp;·&nbsp; justinholt.com/plugins/craft-toss</div>
+</section>
+
+<!-- 6 · Drift ============================================================ -->
+<section class="slide feature" data-n="6">
+  <div class="inner">
+    <div class="copy">
+      <div class="eyebrow"><span class="rule"></span> Staying true</div>
+      <h2>Tells you what<br>moved it</h2>
+      <p class="lede">A diff shows that something changed. Toss compares the inputs, so it names what changed them.</p>
+      <ul class="points">
+        <li><span class="tick"></span><span class="t">Clause updates arrive with a composer update</span></li>
+        <li><span class="tick"></span><span class="t">Published text never changes until you republish</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="sheet drift">
+      <div class="head"><span class="c1">What changed</span><span class="c2"></span><span class="c3">Since you published v2</span></div>
+      <div class="row"><span class="c1">Clause library</span><span class="c2">&rarr;</span><span class="c3 mono">privacy.rightsState 1.0.0 &rarr; 1.1.0</span></div>
+      <div class="row"><span class="c1">Your answer</span><span class="c2">&rarr;</span><span class="c3">&ldquo;How long do you keep it&rdquo;</span></div>
+      <div class="row"><span class="c1">Script inventory</span><span class="c2">&rarr;</span><span class="c3">Meta Pixel added &mdash; marketing</span></div>
+      <div class="row"><span class="c1">Regimes</span><span class="c2">&rarr;</span><span class="c3">Texas now applies</span></div>
+    </div>
+    <p class="note">Same comparison from the CLI, so a stale policy can fail a build instead of waiting to be noticed.</p>
+  </div>
+  <div class="footer"><img src="assets/icon.svg" alt=""> <b>Toss</b> &nbsp;·&nbsp; justinholt.com/plugins/craft-toss</div>
+</section>
+
+<!-- 7 · Console ========================================================== -->
+<section class="slide feature" data-n="7">
+  <div class="inner">
+    <div class="copy">
+      <div class="eyebrow"><span class="rule"></span> Console</div>
+      <h2>Fails the build,<br>not the audit</h2>
+      <p class="lede">The closest thing there is to a test for &ldquo;is our privacy policy still true&rdquo;.</p>
+    </div>
+  </div>
+  <div class="term">
+    <div class="chrome"></div>
+    <div class="body">
+      <div><span class="prompt">$</span> <span class="cmd">php craft toss/policies/check</span></div>
+      <div class="out">privacy-policy: <span class="warn">out of date</span></div>
+      <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;The clause library was updated.</div>
+      <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;The answer to &ldquo;How long do you keep it&rdquo; changed.</div>
+      <div class="out">terms-of-service: <span class="ok">current</span></div>
+      <span class="blank"></span>
+      <div class="out">1 problem(s). <span class="warn">exit 65</span></div>
+      <span class="blank"></span>
+      <div><span class="prompt">$</span> <span class="cmd">php craft toss/policies/refresh --publish</span></div>
+      <div class="out">privacy-policy &mdash; <span class="ok">published v3</span></div>
+    </div>
+  </div>
+  <div class="footer"><img src="assets/icon.svg" alt=""> <b>Toss</b> &nbsp;·&nbsp; justinholt.com/plugins/craft-toss</div>
+</section>
+
+<script>
+  var n = new URLSearchParams(location.search).get('s');
+  if (n) {
+    document.body.classList.add('single');
+    var el = document.querySelector('.slide[data-n="' + n + '"]');
+    if (el) el.classList.add('active');
+  }
+</script>
+</body>
+</html>

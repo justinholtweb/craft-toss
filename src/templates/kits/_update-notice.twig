@@ -1,0 +1,36 @@
+{% import "_includes/forms" as forms %}
+
+{{ forms.textField({
+    label: 'Show for'|t('toss'),
+    instructions: 'Days after a policy is republished. The bar then takes itself down.'|t('toss'),
+    name: 'settings[days]',
+    value: settings.days ?? 14,
+    size: 5,
+}) }}
+
+{{ forms.textField({
+    label: 'Message'|t('toss'),
+    instructions: '`{policy}` is replaced with the policy’s name.'|t('toss'),
+    name: 'settings[message]',
+    value: settings.message ?? '',
+}) }}
+
+{{ forms.textField({
+    label: 'Link text'|t('toss'),
+    name: 'settings[linkText]',
+    value: settings.linkText ?? '',
+}) }}
+
+{{ forms.selectField({
+    label: 'Position'|t('toss'),
+    name: 'settings[position]',
+    options: {top: 'Top'|t('toss'), bottom: 'Bottom'|t('toss')},
+    value: settings.position ?? 'top',
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Let people dismiss it'|t('toss'),
+    instructions: 'Dismissal is remembered per version, so dismissing April’s notice does not suppress May’s.'|t('toss'),
+    name: 'settings[dismissible]',
+    on: settings.dismissible ?? true,
+}) }}

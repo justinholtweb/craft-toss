@@ -1,0 +1,29 @@
+{% import "_includes/forms" as forms %}
+
+<p class="light">{{ 'Nothing outside the strictly necessary category reaches the browser until somebody agrees. Add your tags on the Scripts screen — a tag pasted into a template cannot be held back.'|t('toss') }}</p>
+
+{{ forms.textField({label: 'Title'|t('toss'), name: 'settings[title]', value: settings.title ?? ''}) }}
+{{ forms.textareaField({label: 'Message'|t('toss'), name: 'settings[message]', value: settings.message ?? '', rows: 3}) }}
+{{ forms.textField({label: 'Accept button'|t('toss'), name: 'settings[acceptText]', value: settings.acceptText ?? ''}) }}
+{{ forms.textField({
+    label: 'Decline button'|t('toss'),
+    instructions: 'Given the same weight as accept. A panel where refusing takes three clicks and accepting takes one is the pattern regulators have been fining people over.'|t('toss'),
+    name: 'settings[declineText]',
+    value: settings.declineText ?? '',
+}) }}
+{{ forms.textField({label: 'Manage button'|t('toss'), name: 'settings[manageText]', value: settings.manageText ?? ''}) }}
+{{ forms.textField({label: 'Save button'|t('toss'), name: 'settings[saveText]', value: settings.saveText ?? ''}) }}
+
+{{ forms.selectField({
+    label: 'Position'|t('toss'),
+    name: 'settings[position]',
+    options: {bottom: 'Bottom'|t('toss'), top: 'Top'|t('toss')},
+    value: settings.position ?? 'bottom',
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Block the page until they choose'|t('toss'),
+    instructions: 'Off by default. A wall is stronger than the law requires in most of the US, and it is the fastest way to make people click accept without reading.'|t('toss'),
+    name: 'settings[blocking]',
+    on: settings.blocking ?? false,
+}) }}

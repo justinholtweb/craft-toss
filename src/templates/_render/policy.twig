@@ -1,0 +1,41 @@
+{#
+ # The fallback front-end template for a policy.
+ #
+ # Used when the site has no template of its own at `toss/_render/policy`. It is deliberately
+ # plain and unstyled: a legal page inside somebody else's design should inherit that design, and
+ # a plugin that ships opinionated typography for one page produces a page that looks like it
+ # belongs to a different site.
+ #
+ # To take it over, create `toss/_render/policy.twig` in your own templates folder — Craft finds
+ # yours first — or route the policy yourself and call `craft.toss.render('privacy')`.
+ #}
+<!DOCTYPE html>
+<html lang="{{ craft.app.language }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ policy.title }} — {{ siteName }}</title>
+    <meta name="robots" content="index, follow">
+</head>
+<body>
+    <main class="toss-policy">
+        <h1>{{ policy.title }}</h1>
+
+        {% set effective = craft.toss.effectiveDate(policy.handle) %}
+        {% if effective %}
+            <p><small>{{ 'Effective {date}'|t('toss', {date: effective|date('j F Y')}) }}{% if policy.versionNumber() %} · {{ 'version {n}'|t('toss', {n: policy.versionNumber()}) }}{% endif %}</small></p>
+        {% endif %}
+
+        {% set toc = craft.toss.tableOfContents(policy.handle) %}
+        {% if toc|length > 3 %}
+            <nav aria-label="{{ 'Contents'|t('toss') }}">
+                <ul>
+                    {% for item in toc %}<li><a href="#{{ item.anchor }}">{{ item.heading }}</a></li>{% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
+
+        {{ craft.toss.render(policy.handle) }}
+    </main>
+</body>
+</html>

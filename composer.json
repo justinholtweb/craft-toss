@@ -1,0 +1,70 @@
+{
+    "name": "justinholtweb/craft-toss",
+    "description": "Terms of service and privacy policies for Craft CMS \u2014 generated from a questionnaire, kept current as the law moves, and wired into your site with footer links, update notices, cookie consent and agreement checkboxes.",
+    "type": "craft-plugin",
+    "version": "5.0.0",
+    "keywords": [
+        "craft",
+        "cms",
+        "craftcms",
+        "craft-plugin",
+        "toss",
+        "terms of service",
+        "privacy policy",
+        "legal",
+        "ccpa",
+        "cpra",
+        "coppa",
+        "dmca",
+        "cookie consent",
+        "compliance",
+        "disclaimer",
+        "eula"
+    ],
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "authors": [
+        {
+            "name": "Justin Holt",
+            "homepage": "https://justinholt.com"
+        }
+    ],
+    "support": {
+        "docs": "https://justinholt.com/plugins/craft-toss/docs",
+        "source": "https://github.com/justinholtweb/craft-toss",
+        "issues": "https://github.com/justinholtweb/craft-toss/issues",
+        "email": "justin@justinholt.com"
+    },
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "craftcms/cms": "^5.3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "justinholtweb\\toss\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "justinholtweb\\toss\\tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "craftcms/plugin-installer": true,
+            "yiisoft/yii2-composer": true
+        }
+    },
+    "extra": {
+        "name": "Toss",
+        "handle": "toss",
+        "developer": "Justin Holt",
+        "developerUrl": "https://justinholt.com",
+        "documentationUrl": "https://justinholt.com/plugins/craft-toss/docs",
+        "changelogUrl": "https://raw.githubusercontent.com/justinholtweb/craft-toss/main/CHANGELOG.md",
+        "class": "justinholtweb\\toss\\Plugin"
+    }
+}

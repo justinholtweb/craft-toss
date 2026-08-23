@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Outline only, and no interior rules.
+       Two traps, both seen on this deck: filled, the page is a slab and reads as a grey box (the
+       same failure as Abacus's frame bars). And the document's three text lines, which are the
+       whole point of the icon at icon scale, land at 1180px as solid horizontal bars *behind the
+       copy* — they read as strikethroughs through the headline. Keep the silhouette, drop the
+       furniture. -->
+  <g stroke-width="2">
+    <path d="M32 14h27l16 16v48a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z"/>
+    <path d="M58 14v17h17"/>
+  </g>
+  <g stroke-width="1.6">
+    <path d="M16 36c5-4 5-11 0-15"/>
+    <path d="M9 57c7-6 7-16 0-22"/>
+  </g>
+</svg>

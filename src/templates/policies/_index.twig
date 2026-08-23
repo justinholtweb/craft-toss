@@ -1,0 +1,103 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = 'Policies'|t('toss') %}
+{% set selectedSubnavItem = 'policies' %}
+
+{% block content %}
+    {% if completeness < 60 %}
+        <div class="pane" style="margin-bottom: 24px;">
+            <h2>{{ 'Answer the questionnaire first'|t('toss') }}</h2>
+            <p>{{ 'Your answers are {pct}% complete. Every policy is generated from them, so a policy created now will be thin.'|t('toss', {pct: completeness}) }}</p>
+            <a class="btn submit" href="{{ url('toss/questionnaire') }}">{{ 'Open the questionnaire'|t('toss') }}</a>
+        </div>
+    {% endif %}
+
+    {% if policies|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'Policy'|t('toss') }}</th>
+                    <th>{{ 'State'|t('toss') }}</th>
+                    <th>{{ 'URL'|t('toss') }}</th>
+                    <th>{{ 'Accepted'|t('toss') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for policy in policies %}
+                    <tr>
+                        <td>
+                            <a href="{{ policy.cpEditUrl }}"><strong>{{ policy.title }}</strong></a>
+                            <div class="light code">{{ policy.handle }}</div>
+                        </td>
+                        <td>
+                            {% if not policy.publishedVersionId %}
+                                <span class="status"></span> {{ 'Never published'|t('toss') }}
+                            {% elseif policy.isStale() %}
+                                <span class="status pending"></span> {{ 'Out of date'|t('toss') }}
+                            {% else %}
+                                <span class="status live"></span> {{ 'v{n}'|t('toss', {n: policy.versionNumber()}) }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if policy.url %}
+                                <a href="{{ policy.url }}" target="_blank" rel="noopener">{{ policy.uri }}</a>
+                            {% else %}
+                                <span class="light">{{ '—' }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set summary = plugin.policies.acceptanceSummary(policy) %}
+                            {% if summary.total %}
+                                <a href="{{ url('toss/acceptances/' ~ policy.id) }}">{{ summary.current }}</a>
+                                {% if summary.outdated %}<span class="light">({{ summary.outdated }} {{ 'on an older version'|t('toss') }})</span>{% endif %}
+                            {% else %}
+                                <span class="light">{{ '—' }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="thin">
+                            <a class="btn small" href="{{ url('toss/policies/' ~ policy.id) }}">{{ 'Edit'|t('toss') }}</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ 'No policies yet. Start with a privacy policy and terms of service.'|t('toss') }}</p>
+    {% endif %}
+
+    <hr>
+
+    <h2>{{ 'Add a policy'|t('toss') }}</h2>
+
+    {% if suggested|length %}
+        <p class="light">{{ 'Based on your answers, these apply to you and do not exist yet.'|t('toss') }}</p>
+    {% endif %}
+
+    <div class="toss-type-grid">
+        {% for key, type in types %}
+            {% set exists = policies|filter(p => p.policyType == key)|length > 0 %}
+            {% set allowed = plugin.canCreateType(key) %}
+            <form method="post" accept-charset="UTF-8" class="pane" style="margin-bottom:12px;">
+                {{ csrfInput() }}
+                {{ actionInput('toss/policies/new') }}
+                {{ redirectInput('toss/policies') }}
+                {{ hiddenInput('policyType', key) }}
+                <h3 style="margin:0 0 4px;">
+                    {{ type.name }}
+                    {% if key in suggested|keys %}<span class="status pending"></span> <span class="light">{{ 'suggested'|t('toss') }}</span>{% endif %}
+                    {% if not allowed %}<span class="light">— {{ 'Pro'|t('toss') }}</span>{% endif %}
+                </h3>
+                <p class="light" style="margin:0 0 8px;">{{ type.summary ?? '' }}</p>
+                {% if exists %}
+                    <span class="light">{{ 'Already created'|t('toss') }}</span>
+                {% elseif allowed %}
+                    <button type="submit" class="btn small submit">{{ 'Create'|t('toss') }}</button>
+                {% else %}
+                    <span class="light">{{ 'Needs Toss Pro'|t('toss') }}</span>
+                {% endif %}
+            </form>
+        {% endfor %}
+    </div>
+{% endblock %}

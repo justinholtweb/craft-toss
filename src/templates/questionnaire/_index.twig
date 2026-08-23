@@ -1,0 +1,104 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = 'Questionnaire'|t('toss') %}
+{% set selectedSubnavItem = 'questionnaire' %}
+{% set fullPageForm = true %}
+
+{% block actionButton %}
+    <button type="submit" class="btn submit">{{ 'Save'|t('toss') }}</button>
+{% endblock %}
+
+{% block content %}
+    {{ actionInput('toss/questionnaire/save') }}
+    {{ redirectInput('toss/questionnaire') }}
+    {{ hiddenInput('scope', scope) }}
+
+    <p class="light">
+        {{ 'Everything Toss generates comes from these answers. Nothing here is published until you publish a policy.'|t('toss') }}
+        {{ 'Answered: {pct}%.'|t('toss', {pct: completeness}) }}
+    </p>
+
+    {% if regimes|length %}
+        <div class="pane" style="margin-bottom:16px;">
+            <h3>{{ 'What applies to you'|t('toss') }}</h3>
+            <p class="light">{{ 'Worked out from your answers, not asked about — nobody knows off-hand whether the CPRA covers them, and everybody knows whether they sell to Californians.'|t('toss') }}</p>
+            <ul>
+                {% for key in regimes %}
+                    <li><strong>{{ allRegimes[key].name }}</strong> — {{ allRegimes[key].description }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% for group, label in groups %}
+        {% set groupQuestions = questions[group] ?? [] %}
+        {% if groupQuestions|length %}
+            <h2>{{ label }}</h2>
+
+            {% for question in groupQuestions %}
+                {% set visible = question.when is null or question.key in answers|keys %}
+                {% set value = answers[question.key] ?? question.emptyValue() %}
+                {% set name = 'answers[' ~ question.key ~ ']' %}
+
+                {% if question.type == 'bool' %}
+                    {{ forms.lightswitchField({
+                        label: question.label,
+                        instructions: question.instructions,
+                        name: name,
+                        on: value,
+                    }) }}
+                {% elseif question.type == 'select' %}
+                    {{ forms.selectField({
+                        label: question.label,
+                        instructions: question.instructions,
+                        name: name,
+                        options: question.options,
+                        value: value,
+                    }) }}
+                {% elseif question.type == 'multiselect' %}
+                    {{ hiddenInput('present[]', question.key) }}
+                    {{ forms.checkboxGroupField({
+                        label: question.label,
+                        instructions: question.instructions,
+                        name: name,
+                        options: question.options,
+                        values: value,
+                    }) }}
+                {% elseif question.type == 'textarea' %}
+                    {{ forms.textareaField({
+                        label: question.label,
+                        instructions: question.instructions,
+                        name: name,
+                        value: value,
+                        rows: 3,
+                    }) }}
+                {% elseif question.type == 'table' %}
+                    {{ hiddenInput('present[]', question.key) }}
+                    {{ forms.editableTableField({
+                        label: question.label,
+                        instructions: question.instructions,
+                        name: name,
+                        cols: question.columns,
+                        rows: value,
+                        addRowLabel: 'Add'|t('toss'),
+                        allowAdd: true,
+                        allowDelete: true,
+                        allowReorder: true,
+                    }) }}
+                {% else %}
+                    {{ forms.textField({
+                        label: question.label,
+                        instructions: question.instructions,
+                        name: name,
+                        value: value,
+                        type: question.type == 'email' ? 'email' : (question.type == 'url' ? 'url' : 'text'),
+                        required: false,
+                    }) }}
+                {% endif %}
+            {% endfor %}
+
+            <hr>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

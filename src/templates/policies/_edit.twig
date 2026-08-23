@@ -1,0 +1,199 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = policy.title %}
+{% set selectedSubnavItem = 'policies' %}
+{% set crumbs = [{label: 'Policies'|t('toss'), url: url('toss/policies')}] %}
+
+{# Not `fullPageForm`: this screen needs two independent forms — one that saves the wording and
+   one that publishes it — and HTML has no such thing as a nested form. Publishing is a separate
+   act with a separate permission, so making it a separate form is the honest shape anyway. #}
+
+{% block content %}
+    <form method="post" accept-charset="UTF-8" data-saveshortcut>
+    {{ csrfInput() }}
+    {{ actionInput('toss/policies/save') }}
+    {{ redirectInput('toss/policies/' ~ policy.id) }}
+    {{ hiddenInput('policyId', policy.id) }}
+
+    {{ forms.textField({
+        label: 'Title'|t('toss'),
+        id: 'title',
+        name: 'title',
+        value: policy.title,
+        required: true,
+    }) }}
+
+    {{ forms.textField({
+        label: 'Slug'|t('toss'),
+        instructions: 'The last part of the URL. Changing it moves a page people may have linked to.'|t('toss'),
+        id: 'slug',
+        name: 'slug',
+        value: policy.slug,
+    }) }}
+
+    {% if compilation.warnings|length %}
+        <div class="pane" style="margin: 16px 0;">
+            <h3>{{ 'Warnings'|t('toss') }}</h3>
+            <ul>
+                {% for warning in compilation.warnings %}
+                    {% if warning starts with 'missing:' %}
+                        {% set key = warning|slice(8) %}
+                        {% set question = plugin.library.question(key) %}
+                        <li>{{ 'Unanswered: {label}'|t('toss', {label: question ? question.label : key}) }}</li>
+                    {% else %}
+                        <li>{{ warning }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+            <a class="btn small" href="{{ url('toss/questionnaire') }}">{{ 'Open the questionnaire'|t('toss') }}</a>
+        </div>
+    {% endif %}
+
+    <hr>
+
+    <h2>{{ 'Sections'|t('toss') }}</h2>
+    <p class="light">{{ 'Each section comes from a clause in the shipped library. Overriding one keeps your wording through updates; leaving it alone means it improves when the library does.'|t('toss') }}</p>
+
+    {% for clause in clauses %}
+        {% set override = (policy.overrides ?? {})[clause.key] ?? {} %}
+        <div class="pane" style="margin-bottom:12px;">
+            <h3 style="margin:0 0 6px;">
+                {{ clause.heading ?: clause.key }}
+                <span class="light code" style="font-weight:normal;">{{ clause.key }} · v{{ clause.version }} · {{ clause.updated }}</span>
+            </h3>
+
+            {% if not clause.required %}
+                {{ forms.lightswitchField({
+                    label: 'Leave this section out'|t('toss'),
+                    name: 'overrides[' ~ clause.key ~ '][disabled]',
+                    on: override.disabled ?? false,
+                }) }}
+            {% else %}
+                <p class="light">{{ 'This section is required and cannot be removed.'|t('toss') }}</p>
+            {% endif %}
+
+            {{ forms.textField({
+                label: 'Replace the heading'|t('toss'),
+                name: 'overrides[' ~ clause.key ~ '][heading]',
+                value: override.heading ?? '',
+                placeholder: clause.heading,
+            }) }}
+
+            {{ forms.textareaField({
+                label: 'Replace the text'|t('toss'),
+                instructions: 'HTML. `{{ key }}` interpolates an answer; `[[ … ]]` disappears if anything inside it is empty. Leave empty to use the shipped wording.'|t('toss'),
+                name: 'overrides[' ~ clause.key ~ '][body]',
+                value: override.body ?? '',
+                rows: 4,
+                class: 'code',
+                placeholder: clause.body|striptags|slice(0, 160),
+            }) }}
+        </div>
+    {% endfor %}
+
+    <hr>
+
+    <h2>{{ 'Your own sections'|t('toss') }}</h2>
+    {% set custom = policy.customSections ?? [] %}
+    {% for i in 0..(custom|length) %}
+        <div class="pane" style="margin-bottom:12px;">
+            {{ forms.textField({
+                label: 'Heading'|t('toss'),
+                name: 'customSections[' ~ i ~ '][heading]',
+                value: custom[i].heading ?? '',
+            }) }}
+            {{ forms.textareaField({
+                label: 'Text'|t('toss'),
+                name: 'customSections[' ~ i ~ '][body]',
+                value: custom[i].body ?? '',
+                rows: 3,
+                class: 'code',
+            }) }}
+        </div>
+    {% endfor %}
+
+    <div class="buttons">
+        <button type="submit" class="btn submit">{{ 'Save'|t('toss') }}</button>
+    </div>
+    </form>
+{% endblock %}
+
+{% block details %}
+    <div class="meta">
+        <div class="data">
+            <h5 class="heading">{{ 'State'|t('toss') }}</h5>
+            <div class="value">
+                {% if not policy.publishedVersionId %}
+                    {{ 'Never published'|t('toss') }}
+                {% elseif policy.isStale() %}
+                    {{ 'Published v{n}, out of date'|t('toss', {n: policy.versionNumber()}) }}
+                {% else %}
+                    {{ 'Published v{n}'|t('toss', {n: policy.versionNumber()}) }}
+                {% endif %}
+            </div>
+        </div>
+        {% if current %}
+            <div class="data">
+                <h5 class="heading">{{ 'Effective'|t('toss') }}</h5>
+                <div class="value">{{ plugin.renderer.effectiveDate(policy)|date('j M Y') }}</div>
+            </div>
+        {% endif %}
+        <div class="data">
+            <h5 class="heading">{{ 'Accepted by'|t('toss') }}</h5>
+            <div class="value">
+                <a href="{{ url('toss/acceptances/' ~ policy.id) }}">{{ acceptance.current }}</a>
+                {% if acceptance.outdated %}<span class="light">+{{ acceptance.outdated }} {{ 'older'|t('toss') }}</span>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if driftReasons|length %}
+        <div class="meta">
+            <h5 class="heading">{{ 'What changed'|t('toss') }}</h5>
+            <ul>
+                {% for reason in driftReasons|slice(0, 6) %}<li class="light">{{ reason }}</li>{% endfor %}
+            </ul>
+            <a class="btn small" href="{{ url('toss/policies/' ~ policy.id ~ '/diff') }}">{{ 'See the diff'|t('toss') }}</a>
+        </div>
+    {% endif %}
+
+    <form method="post" accept-charset="UTF-8" class="meta">
+        {{ csrfInput() }}
+        {{ actionInput('toss/policies/publish') }}
+        {{ redirectInput('toss/policies/' ~ policy.id) }}
+        {{ hiddenInput('policyId', policy.id) }}
+
+        <h5 class="heading">{{ 'Publish'|t('toss') }}</h5>
+        <p class="light">{{ 'Publishing writes a version nobody can edit afterwards. It is what makes “what did this person agree to” answerable.'|t('toss') }}</p>
+
+        {{ forms.textField({
+            label: 'Note'|t('toss'),
+            instructions: 'For your own records.'|t('toss'),
+            name: 'note',
+        }) }}
+
+        {{ forms.textareaField({
+            label: 'What changed'|t('toss'),
+            instructions: 'Shown to visitors in the update notice, if that kit is on.'|t('toss'),
+            name: 'summary',
+            rows: 2,
+        }) }}
+
+        {{ forms.lightswitchField({
+            label: 'Everyone must accept this again'|t('toss'),
+            instructions: 'Only for a change that actually alters the deal. Prompting on every typo fix teaches people to click through without reading.'|t('toss'),
+            name: 'requiresAcceptance',
+        }) }}
+
+        <div class="buttons">
+            <button type="submit" class="btn submit">{{ 'Publish'|t('toss') }}</button>
+            <a class="btn" href="{{ url('toss/policies/' ~ policy.id ~ '/versions') }}">{{ 'History'|t('toss') }}</a>
+        </div>
+    </form>
+
+    <div class="meta">
+        <h5 class="heading">{{ 'Preview'|t('toss') }}</h5>
+        <div class="toss-preview readable">{{ compilation.html|raw }}</div>
+    </div>
+{% endblock %}

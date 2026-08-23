@@ -1,0 +1,31 @@
+{% extends "_layouts/cp" %}
+
+{% set title = 'Kits'|t('toss') %}
+{% set selectedSubnavItem = 'kits' %}
+
+{% block content %}
+    <p class="light">{{ 'The parts that touch your visitors. Each one can also be placed by hand from Twig if you would rather.'|t('toss') }}</p>
+
+    {% for handle, kit in kits %}
+        <div class="pane" style="margin-bottom:12px;display:flex;gap:16px;align-items:flex-start;">
+            <div style="flex:1;">
+                <h3 style="margin:0 0 4px;">
+                    {{ kit.displayName() }}
+                    {% if kit.isEnabled() %}<span class="status live"></span>{% else %}<span class="status"></span>{% endif %}
+                    {% if kit.isPro() and not plugin.isPro() %}<span class="light">— {{ 'Pro'|t('toss') }}</span>{% endif %}
+                </h3>
+                <p class="light" style="margin:0;">{{ kit.description() }}</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <form method="post" accept-charset="UTF-8">
+                    {{ csrfInput() }}
+                    {{ actionInput('toss/kits/toggle') }}
+                    {{ redirectInput('toss/kits') }}
+                    {{ hiddenInput('handle', handle) }}
+                    <button type="submit" class="btn small">{{ kit.isEnabled() ? 'Turn off'|t('toss') : 'Turn on'|t('toss') }}</button>
+                </form>
+                <a class="btn small" href="{{ url('toss/kits/' ~ handle) }}">{{ 'Settings'|t('toss') }}</a>
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

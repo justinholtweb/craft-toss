@@ -1,0 +1,53 @@
+/* Toss front-end runtime.
+ *
+ * Deliberately small and deliberately unopinionated about colour: this markup lands inside
+ * somebody else's design, and a consent panel that fights the site it is on gets ripped out.
+ * Everything is overridable — no `!important`, one class prefix, and custom properties for the
+ * three things anybody actually wants to change.
+ */
+.toss-links{display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center;font-size:.875rem;padding:1rem 0}
+.toss-links--center{justify-content:center}
+.toss-links--right{justify-content:flex-end}
+.toss-links__heading{opacity:.7;margin-right:.25rem}
+
+.toss-bar{position:fixed;left:0;right:0;z-index:2147483000;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:center;
+  padding:.75rem 1rem;font-size:.9375rem;line-height:1.4;
+  background:var(--toss-bar-bg,#101828);color:var(--toss-bar-fg,#fff);box-shadow:0 1px 12px rgba(0,0,0,.18)}
+.toss-bar--top{top:0}
+.toss-bar--bottom{bottom:0}
+.toss-bar__link{color:inherit;text-decoration:underline}
+.toss-bar__button{border:0;border-radius:.375rem;padding:.4rem .9rem;cursor:pointer;font:inherit;
+  background:var(--toss-accent,#fff);color:var(--toss-accent-fg,#101828)}
+.toss-bar__close{background:none;border:0;color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;padding:0 .25rem}
+.toss-bar[hidden]{display:none}
+
+.toss-consent{position:fixed;z-index:2147483001;left:0;right:0;padding:1rem;display:flex;justify-content:center}
+.toss-consent--bottom{bottom:0}
+.toss-consent--top{top:0}
+.toss-consent--blocking{top:0;bottom:0;align-items:center;background:rgba(16,24,40,.55)}
+.toss-consent[hidden]{display:none}
+.toss-consent__panel{max-width:34rem;width:100%;background:var(--toss-panel-bg,#fff);color:var(--toss-panel-fg,#101828);
+  border-radius:.75rem;padding:1.25rem;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:.9375rem;line-height:1.5}
+.toss-consent__title{margin:0 0 .5rem;font-size:1.0625rem}
+.toss-consent__message{margin:0 0 .75rem}
+.toss-consent__link{display:inline-block;margin-bottom:.75rem}
+.toss-consent__categories{margin:.75rem 0;display:grid;gap:.75rem}
+.toss-consent__categories[hidden]{display:none}
+.toss-consent__category label{display:flex;gap:.5rem;align-items:center;font-weight:600}
+.toss-consent__hint,.toss-consent__vendors{margin:.2rem 0 0 1.6rem;font-size:.8125rem;opacity:.75}
+.toss-consent__buttons{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.toss-consent__btn{border:1px solid var(--toss-panel-fg,#101828);border-radius:.375rem;padding:.45rem 1rem;cursor:pointer;font:inherit;background:transparent;color:inherit}
+.toss-consent__btn--accept{background:var(--toss-accent,#101828);color:var(--toss-accent-fg,#fff);border-color:transparent}
+.toss-consent__btn--save{display:none}
+.toss-consent--managing .toss-consent__btn--manage{display:none}
+.toss-consent--managing .toss-consent__btn--save{display:inline-block}
+
+.toss-disclosure{border-left:3px solid var(--toss-accent,#101828);padding:.6rem .9rem;margin:1rem 0;font-size:.9375rem;opacity:.9}
+.toss-agree{display:flex;gap:.5rem;align-items:flex-start;font-size:.9375rem}
+.toss-inline-button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.toss-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9375rem}
+.toss-table th,.toss-table td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:top}
+.toss-summary{background:rgba(0,0,0,.04);border-radius:.5rem;padding:1rem 1rem 1rem 2rem}
+.toss-embed{border:1px dashed rgba(0,0,0,.3);border-radius:.5rem;padding:1.25rem;text-align:center;font-size:.9375rem}
+.toss-embed p{margin:0 0 .75rem}
+.toss-embed__button{border:0;border-radius:.375rem;padding:.45rem 1rem;cursor:pointer;font:inherit;background:var(--toss-accent,#101828);color:var(--toss-accent-fg,#fff)}

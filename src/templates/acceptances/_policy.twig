@@ -1,0 +1,58 @@
+{% extends "_layouts/cp" %}
+
+{% set title = '{name} — acceptances'|t('toss', {name: policy.title}) %}
+{% set selectedSubnavItem = 'acceptances' %}
+{% set crumbs = [{label: 'Acceptances'|t('toss'), url: url('toss/acceptances')}] %}
+
+{% block content %}
+    <p class="light">
+        {{ '{current} on the live version, {outdated} on an older one, {total} in total.'|t('toss', {
+            current: summary.current, outdated: summary.outdated, total: summary.total,
+        }) }}
+    </p>
+
+    <p>
+        <a class="btn" href="{{ actionUrl('toss/acceptances/export', {policyId: policy.id}) }}">{{ 'Export CSV'|t('toss') }}</a>
+    </p>
+
+    {% if records|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'When'|t('toss') }}</th>
+                    <th>{{ 'Version'|t('toss') }}</th>
+                    <th>{{ 'Who'|t('toss') }}</th>
+                    <th>{{ 'How'|t('toss') }}</th>
+                    <th>{{ 'Where'|t('toss') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                    <tr>
+                        <td>{{ record.dateCreated }}</td>
+                        <td>v{{ plugin.policies.versionNumber(record.versionId) ?? '?' }}</td>
+                        <td>
+                            {%- set user = record.userId ? craft.users.id(record.userId).status(null).one() : null -%}
+                            {% if user %}
+                                <a href="{{ user.cpEditUrl }}">{{ user.username }}</a>
+                            {% else %}
+                                <span class="light">{{ 'Not signed in'|t('toss') }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ record.context }}</td>
+                        <td class="light">{{ record.reference ?? '—' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if total > perPage %}
+            <div class="buttons">
+                {% if page > 1 %}<a class="btn" href="{{ url('toss/acceptances/' ~ policy.id, {page: page - 1}) }}">{{ 'Previous'|t('toss') }}</a>{% endif %}
+                {% if page * perPage < total %}<a class="btn" href="{{ url('toss/acceptances/' ~ policy.id, {page: page + 1}) }}">{{ 'Next'|t('toss') }}</a>{% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p>{{ 'Nobody has accepted this yet. Put `{{ craft.toss.agreement("' ~ policy.handle ~ '") }}` in a form to start collecting.'|t('toss') }}</p>
+    {% endif %}
+{% endblock %}
