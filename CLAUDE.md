@@ -105,6 +105,8 @@ Seven tables in three groups. See `migrations/Install.php`, which explains each.
 
 ```bash
 ddev exec php /var/www/craft-toss/tests/integration/checks.php   # 181 checks
+docker exec -w /var/www/html ddev-plugin-testing-web php /var/www/craft-toss/tests/integration/security.php  # 15: policy HTML cleaning, custom-code and preset-param guards, subnav
+docker exec -w /sites/craft-toss ddev-phpstan-runner-web bash -c 'vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/ecs check'
 ddev craft toss/policies/validate-library
 ```
 
@@ -143,5 +145,15 @@ halfway through still restores the questionnaire, the inventory, the settings an
 - **`Consent::token()` must be memoized.** Without a cookie — a first request, and every console
   request — each call minted a new UUID, so an acceptance recorded under one token was invisible
   to the check that ran a moment later under another.
+- **People's HTML is cleaned at compile time, after interpolation** (`helpers\PolicyHtml`, 5.0.1).
+  Not on save: an override adapted from a library clause can carry `{{ … }}` inside an `href`, and
+  the purifier would throw it away unfilled. Library clauses are not purified.
+- **HTML Purifier: no `HTML.DefinitionID` together with Craft's `HtmlPurifier::configure()`.** That
+  edits the raw definition, which a named, cacheable definition refuses ("Due to a documentation
+  error…"). And create `Cache.SerializerPath` first — Purifier throws rather than making it.
+- **Preset params land inside `<script>` unescaped**, so `ScriptEntry::PARAM_PATTERN` gates them on
+  save and again at render. Custom code is admin-only.
+- **Acceptances is nested under View policies**, and Craft drops a nested permission whose parent
+  isn't granted.
 - **Project config strips empty arrays**, so a kit setting saved as `[]` comes back missing rather
   than empty. Merge over `defaults()` on read.

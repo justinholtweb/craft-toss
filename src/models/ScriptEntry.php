@@ -13,6 +13,14 @@ use craft\base\Model;
  */
 class ScriptEntry extends Model
 {
+    /**
+     * What a parameter may contain: the identifiers vendors hand out — `G-ABC123`, `GTM-XYZ`,
+     * `1234567890`, `example.com`. Parameters are substituted straight into a `<script>` body, so a
+     * quote, bracket, space or angle bracket would let the value break out of its string; until
+     * 5.0.1 a preset's measurement ID could carry arbitrary JavaScript onto every page.
+     */
+    public const PARAM_PATTERN = '/^[A-Za-z0-9._:\/\-]{0,200}$/';
+
     public ?int $id = null;
     public string $key = '';
     public string $name = '';
@@ -48,8 +56,11 @@ class ScriptEntry extends Model
         $replacements = [];
 
         foreach ($this->params as $name => $value) {
-            $replacements['{{ ' . $name . ' }}'] = (string)$value;
-            $replacements['{{' . $name . '}}'] = (string)$value;
+            // A value saved before 5.0.1, or written straight to the table, is never trusted into a
+            // script: one that isn't a plain identifier renders as nothing.
+            $value = preg_match(self::PARAM_PATTERN, (string)$value) === 1 ? (string)$value : '';
+            $replacements['{{ ' . $name . ' }}'] = $value;
+            $replacements['{{' . $name . '}}'] = $value;
         }
 
         return strtr($this->code, $replacements);
@@ -67,5 +78,21 @@ class ScriptEntry extends Model
         }
 
         return $missing;
+    }
+
+    protected function defineRules(): array
+    {
+        return [
+            [['params'], 'validateParams'],
+        ];
+    }
+
+    public function validateParams(string $attribute): void
+    {
+        foreach ($this->params as $name => $value) {
+            if (preg_match(self::PARAM_PATTERN, (string)$value) !== 1) {
+                $this->addError($attribute, \Craft::t('toss', '“{name}” can only contain letters, numbers and . _ : / -', ['name' => $name]));
+            }
+        }
     }
 }

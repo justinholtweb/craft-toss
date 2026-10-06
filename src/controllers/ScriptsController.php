@@ -97,12 +97,24 @@ class ScriptsController extends Controller
         // that a vendor changing their snippet is a `composer update` rather than fifty support
         // emails.
         if ($script->custom || !$script->key) {
-            $script->code = (string)$this->request->getBodyParam('code', $script->code);
+            $code = (string)$this->request->getBodyParam('code', $script->code);
+
+            // Custom code is raw markup and script on every page of the site, which is admin-level
+            // trust: it runs in an admin's session as readily as a visitor's. "Manage cookie scripts"
+            // covers the presets, and the cookies, categories and placement of a custom row, but
+            // not its code. Until 5.0.1 it covered the code too.
+            if ($code !== $script->code) {
+                $this->requireAdmin(false);
+            }
+
+            $script->code = $code;
             $script->key = $script->key ?: 'custom-' . Craft::$app->getSecurity()->generateRandomString(8);
         }
 
         if (!$plugin->consent->saveScript($script)) {
-            $this->setFailFlash(Craft::t('toss', 'Could not save the script.'));
+            $this->setFailFlash($script->getFirstErrors() !== []
+                ? implode(' ', $script->getFirstErrors())
+                : Craft::t('toss', 'Could not save the script.'));
 
             return $this->redirectToPostedUrl();
         }

@@ -8,7 +8,7 @@
  * hiding behind "Miscellaneous", because a term buried under a neutral heading is the one a court
  * is most likely to throw out.
  *
- * @var array<int, array<string, mixed>>
+ * Returns array<int, array<string, mixed>>.
  */
 
 $updated = '2026-08-19';

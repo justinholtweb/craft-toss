@@ -11,7 +11,7 @@
  * `{{ dotted.key }}` interpolates an answer, `[[ … ]]` is an optional run that vanishes whole if
  * anything inside it is empty. Both come from `Compiler`.
  *
- * @var array<int, array<string, mixed>>
+ * Returns array<int, array<string, mixed>>.
  */
 
 $updated = '2026-08-19';

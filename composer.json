@@ -2,7 +2,7 @@
     "name": "justinholtweb/craft-toss",
     "description": "Terms of service and privacy policies for Craft CMS \u2014 generated from a questionnaire, kept current as the law moves, and wired into your site with footer links, update notices, cookie consent and agreement checkboxes.",
     "type": "craft-plugin",
-    "version": "5.0.0",
+    "version": "5.0.1",
     "keywords": [
         "craft",
         "cms",
@@ -66,5 +66,10 @@
         "documentationUrl": "https://justinholt.com/plugins/craft-toss/docs",
         "changelogUrl": "https://raw.githubusercontent.com/justinholtweb/craft-toss/main/CHANGELOG.md",
         "class": "justinholtweb\\toss\\Plugin"
+    },
+    "require-dev": {
+        "craftcms/ecs": "dev-main",
+        "craftcms/phpstan": "dev-main",
+        "phpstan/phpstan": "^1.12 || ^2.2"
     }
 }

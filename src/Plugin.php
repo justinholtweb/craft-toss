@@ -16,6 +16,7 @@ use craft\web\twig\variables\CraftVariable;
 use craft\web\UrlManager;
 use craft\web\View;
 use justinholtweb\toss\elements\Policy;
+use justinholtweb\toss\kits\AgreementKit;
 use justinholtweb\toss\models\Settings;
 use justinholtweb\toss\services\Acceptance;
 use justinholtweb\toss\services\Audit;
@@ -160,14 +161,27 @@ class Plugin extends BasePlugin
         $item = parent::getCpNavItem();
         $item['label'] = Craft::t('toss', 'Toss');
 
-        $item['subnav'] = [
-            'policies' => ['label' => Craft::t('toss', 'Policies'), 'url' => 'toss/policies'],
-            'questionnaire' => ['label' => Craft::t('toss', 'Questionnaire'), 'url' => 'toss/questionnaire'],
-            'kits' => ['label' => Craft::t('toss', 'Kits'), 'url' => 'toss/kits'],
-            'scripts' => ['label' => Craft::t('toss', 'Scripts'), 'url' => 'toss/scripts'],
-            'acceptances' => ['label' => Craft::t('toss', 'Acceptances'), 'url' => 'toss/acceptances'],
-            'audit' => ['label' => Craft::t('toss', 'Audit'), 'url' => 'toss/audit'],
-        ];
+        // Each item only for someone its screen would let in — a link that answers 403 is worse
+        // than no link.
+        $user = Craft::$app->getUser();
+        $item['subnav'] = [];
+
+        if ($user->checkPermission(self::PERMISSION_VIEW)) {
+            $item['subnav'] += [
+                'policies' => ['label' => Craft::t('toss', 'Policies'), 'url' => 'toss/policies'],
+                'questionnaire' => ['label' => Craft::t('toss', 'Questionnaire'), 'url' => 'toss/questionnaire'],
+                'kits' => ['label' => Craft::t('toss', 'Kits'), 'url' => 'toss/kits'],
+                'scripts' => ['label' => Craft::t('toss', 'Scripts'), 'url' => 'toss/scripts'],
+            ];
+        }
+
+        if ($user->checkPermission(self::PERMISSION_ACCEPTANCES)) {
+            $item['subnav']['acceptances'] = ['label' => Craft::t('toss', 'Acceptances'), 'url' => 'toss/acceptances'];
+        }
+
+        if ($user->checkPermission(self::PERMISSION_VIEW)) {
+            $item['subnav']['audit'] = ['label' => Craft::t('toss', 'Audit'), 'url' => 'toss/audit'];
+        }
 
         if (Craft::$app->getUser()->getIsAdmin()) {
             $item['subnav']['settings'] = [
@@ -335,7 +349,7 @@ class Plugin extends BasePlugin
 
             $agreement = $this->kits->get('agreement');
 
-            if (!$agreement || !$agreement->isEnabled()) {
+            if (!$agreement instanceof AgreementKit || !$agreement->isEnabled()) {
                 return;
             }
 

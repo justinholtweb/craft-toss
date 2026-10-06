@@ -97,7 +97,7 @@ class Consent extends Component
         return $record ? $this->toEntry($record) : null;
     }
 
-    /** @return ScriptEntry[] grouped by category, in the settings' display order */
+    /** @return array<string, ScriptEntry[]> grouped by category, in the settings' display order */
     public function scriptsByCategory(?int $siteId = null): array
     {
         $grouped = [];
@@ -115,6 +115,10 @@ class Consent extends Component
 
     public function saveScript(ScriptEntry $entry): bool
     {
+        if (!$entry->validate()) {
+            return false;
+        }
+
         $record = $entry->id ? ScriptRecord::findOne($entry->id) : null;
         $record ??= new ScriptRecord();
 

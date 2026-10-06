@@ -6,7 +6,7 @@
  * The refund clauses are the ones a customer actually reads, usually while annoyed, so they lead
  * with the number: how many days, who pays postage, what cannot come back.
  *
- * @var array<int, array<string, mixed>>
+ * Returns array<int, array<string, mixed>>.
  */
 
 $updated = '2026-08-19';

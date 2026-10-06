@@ -57,7 +57,13 @@ privacy policy:
 Google Analytics 4, Google Tag Manager, Google Ads, Meta Pixel, LinkedIn Insight, TikTok Pixel,
 Hotjar, Microsoft Clarity, Plausible, Fathom, YouTube embeds, Intercom, Stripe.js, reCAPTCHA.
 
-Add your own with a category, a placement and the markup to inject.
+Add your own with a category, a placement and the markup to inject. Custom markup runs on every
+page, so **only an admin can write or change it**. Anyone with **Manage cookie scripts and kits**
+can add presets and change a script's cookies, category and placement.
+
+A preset's settings, such as a measurement ID, can only contain the characters vendor IDs use:
+letters, numbers and `. _ : / -`. They're placed inside the preset's script, so anything else is
+refused rather than trusted.
 
 **A tag pasted into a template appears in neither the cookie policy nor the consent gate.** The
 audit says so out loud rather than leaving it to be discovered.
@@ -82,7 +88,16 @@ not removed.
 anything inside it is empty — which is how you write "and call us on [[{{ contact.phone }}]]"
 without publishing a dangling sentence.
 
+Overrides and custom sections take ordinary HTML: paragraphs, lists, links, emphasis, headings and
+tables. When the policy is compiled, after placeholders are filled in, anything else is removed:
+scripts, styles, forms, frames, event handlers and `javascript:` links. The library's own clauses
+are left as they are.
+
 ## Permissions
 
 Six of them, and **publishing is separate from editing**. Editing a legal text and being the
 person who signs it off are different jobs in most organisations that have both.
+
+Two things need an admin whatever permissions someone holds: writing custom script code, because
+it runs on every page, and the plugin's settings. The control panel only shows each person the
+screens their permissions open.

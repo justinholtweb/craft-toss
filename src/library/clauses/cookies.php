@@ -7,7 +7,7 @@
  * cookie table is wrong within a month of being written, and a cookie policy that lists cookies
  * the site no longer sets is evidence that nobody is reading it.
  *
- * @var array<int, array<string, mixed>>
+ * Returns array<int, array<string, mixed>>.
  */
 
 $updated = '2026-08-19';

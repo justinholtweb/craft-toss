@@ -169,11 +169,14 @@ class Acceptance extends Component
     /** @return AcceptanceRecord[] newest first */
     public function forUser(User $user, int $limit = 100): array
     {
-        return AcceptanceRecord::find()
+        /** @var AcceptanceRecord[] $records */
+        $records = AcceptanceRecord::find()
             ->where(['userId' => $user->id])
             ->orderBy(['dateCreated' => SORT_DESC])
             ->limit($limit)
             ->all();
+
+        return $records;
     }
 
     /** @return AcceptanceRecord[] newest first */
@@ -189,7 +192,10 @@ class Acceptance extends Component
             $query->andWhere(['versionId' => $versionId]);
         }
 
-        return $query->all();
+        /** @var AcceptanceRecord[] $records */
+        $records = $query->all();
+
+        return $records;
     }
 
     public function countForPolicy(Policy $policy, ?int $versionId = null): int
@@ -238,6 +244,7 @@ class Acceptance extends Component
     {
         $rows = [['Date', 'Version', 'User ID', 'Username', 'Email', 'Context', 'Reference', 'Token', 'IP hash']];
 
+        /** @var AcceptanceRecord[] $records */
         $records = AcceptanceRecord::find()
             ->where(['policyId' => $policy->id, 'siteId' => $policy->siteId])
             ->orderBy(['dateCreated' => SORT_ASC])
@@ -260,8 +267,8 @@ class Acceptance extends Component
                 (string)$record->dateCreated,
                 (string)($versions[$record->versionId] ?? ''),
                 (string)($record->userId ?? ''),
-                (string)($user?->username ?? ''),
-                (string)($user?->email ?? ''),
+                (string)($user->username ?? ''),
+                (string)($user->email ?? ''),
                 (string)$record->context,
                 (string)$record->reference,
                 (string)$record->token,

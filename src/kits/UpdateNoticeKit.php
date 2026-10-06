@@ -2,7 +2,6 @@
 
 namespace justinholtweb\toss\kits;
 
-use Craft;
 use craft\helpers\Html;
 use justinholtweb\toss\Plugin;
 use justinholtweb\toss\records\VersionRecord;

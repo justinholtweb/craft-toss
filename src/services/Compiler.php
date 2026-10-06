@@ -7,6 +7,7 @@ use craft\base\Component;
 use craft\helpers\Html;
 use justinholtweb\toss\elements\Policy;
 use justinholtweb\toss\helpers\Conditions;
+use justinholtweb\toss\helpers\PolicyHtml;
 use justinholtweb\toss\models\Clause;
 use justinholtweb\toss\models\Compilation;
 use justinholtweb\toss\models\ScriptEntry;
@@ -156,13 +157,17 @@ class Compiler extends Component
             ? (string)$override['heading']
             : $clause->heading;
 
-        $body = trim((string)($override['body'] ?? '')) !== ''
-            ? (string)$override['body']
-            : $clause->body;
+        $overridden = trim((string)($override['body'] ?? '')) !== '';
+        $body = $overridden ? (string)$override['body'] : $clause->body;
 
         $warnings = [];
         $section->heading = $this->interpolate($heading, $facts, $usedFacts, $warnings, $clause->key);
         $html = $this->interpolate($body, $facts, $usedFacts, $warnings, $clause->key);
+
+        // Somebody's own text, unlike the library's: cleaned before it is published.
+        if ($overridden) {
+            $html = PolicyHtml::clean($html);
+        }
 
         if ($clause->generator !== null) {
             $html .= $this->generate($clause->generator, $facts, $regimes, $scripts, $usedFacts);
@@ -222,7 +227,7 @@ class Compiler extends Component
 
         return preg_replace_callback(
             '/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/',
-            function(array $m) use ($facts, $raw, &$usedFacts, &$warnings, $clauseKey) {
+            function(array $m) use ($facts, $raw, &$usedFacts, &$warnings) {
                 $key = $m[1];
                 $value = $facts[$key] ?? null;
                 $usedFacts[$key] = $this->stampable($value);
@@ -263,7 +268,7 @@ class Compiler extends Component
             $section->key = 'custom.' . $index;
             $section->custom = true;
             $section->heading = $this->interpolate($heading, $facts, $usedFacts, $warnings, $section->key);
-            $section->html = $this->interpolate($body, $facts, $usedFacts, $warnings, $section->key);
+            $section->html = PolicyHtml::clean($this->interpolate($body, $facts, $usedFacts, $warnings, $section->key));
             $sections[] = $section;
         }
 

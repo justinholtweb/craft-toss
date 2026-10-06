@@ -3,7 +3,6 @@
 namespace justinholtweb\toss\twig;
 
 use craft\helpers\Html;
-use craft\helpers\Json;
 use craft\helpers\Template;
 use justinholtweb\toss\Plugin;
 use Twig\Extension\AbstractExtension;

@@ -2,8 +2,8 @@
 
 namespace justinholtweb\toss\elements\db;
 
-use craft\elements\db\ElementQuery;
 use craft\db\Query;
+use craft\elements\db\ElementQuery;
 use craft\helpers\Db;
 
 /**

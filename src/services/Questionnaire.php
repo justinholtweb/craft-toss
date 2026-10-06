@@ -360,7 +360,7 @@ class Questionnaire extends Component
         // Sentence templates may themselves contain placeholders — the digital refund sentence
         // names the refund window. Resolve them against the facts we have so far, once.
         foreach ($derived as $key => $value) {
-            if (is_string($value) && str_contains($value, '{{')) {
+            if (is_string($value) && str_contains($value, '{{')) { // @phpstan-ignore function.alreadyNarrowedType (defensive: a derived fact need not stay a string)
                 $derived[$key] = preg_replace_callback(
                     '/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/',
                     static function(array $m) use ($answers, $derived) {

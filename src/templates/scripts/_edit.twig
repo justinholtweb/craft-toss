@@ -46,7 +46,7 @@
                 value: script.params[name] ?? '',
             }) }}
         {% endfor %}
-    {% else %}
+    {% elseif currentUser.admin %}
         {{ forms.textareaField({
             label: 'Code'|t('toss'),
             instructions: 'The markup to inject once its category is granted. `{{ name }}` is replaced from the parameters below.'|t('toss'),
@@ -55,6 +55,13 @@
             rows: 6,
             class: 'code',
         }) }}
+    {% else %}
+        {# Custom code runs on every page, in admins' sessions too, so only an admin may write it. #}
+        <div class="field">
+            <div class="heading"><label>{{ 'Code'|t('toss') }}</label></div>
+            <div class="instructions"><p>{{ 'Only an admin can change custom code. You can still change its cookies, category and placement.'|t('toss') }}</p></div>
+            <pre class="code" style="overflow:auto;max-height:180px;">{{ script.code ?: '—' }}</pre>
+        </div>
     {% endif %}
 
     {{ forms.textField({

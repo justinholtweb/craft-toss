@@ -1,5 +1,33 @@
 # Release Notes for Toss
 
+## 5.0.1 - 2026-10-06
+
+> {warning} Custom script code is now admin-only: users with **Manage cookie scripts and kits** can
+> still manage presets and a custom script's cookies, category and placement, but not its code.
+> Clause overrides and custom sections are now cleaned before they are published. A policy
+> **published** before this release keeps the HTML it was published with, so if anybody without
+> admin rights has edited overrides or custom sections, recompile (`php craft toss/policies/compile`)
+> and republish those policies.
+
+### Security
+- Clause overrides and custom sections were published as written, so a user with **Create and
+  edit policies** could put a `<script>` or an `onclick` in a policy. It then ran for every admin
+  who opened the policy editor, and for every reader of the published policy. People's own text is
+  now cleaned when a policy is compiled, after placeholders are filled in, so links built from
+  `{{ … }}` still work: no scripts, styles, forms, frames, event handlers or `javascript:` links.
+  The library's own clauses are left as they are.
+- **Manage cookie scripts and kits** could write custom script that runs on every page, in admins'
+  sessions as readily as visitors'. Writing or changing custom code now needs an admin.
+- A preset's parameters, such as a measurement ID, were substituted into its `<script>` unchecked, so
+  a quote in a value could break out into arbitrary JavaScript. Values are now limited to the
+  characters vendor IDs use (letters, numbers and `. _ : / -`), checked on save. Any value stored
+  earlier that doesn't fit renders as nothing.
+
+### Fixed
+- The control panel's subnav offered every screen to everyone with access to Toss, so users without
+  **View and export acceptances** got a 403 from the Acceptances link. Each item now appears only
+  for users who can open it.
+
 ## 5.0.0
 
 Initial release.

@@ -181,11 +181,14 @@ class Policies extends Component
     /** @return VersionRecord[] newest first */
     public function versions(Policy $policy, int $limit = 50): array
     {
-        return VersionRecord::find()
+        /** @var VersionRecord[] $versions */
+        $versions = VersionRecord::find()
             ->where(['policyId' => $policy->id, 'siteId' => $policy->siteId])
             ->orderBy(['num' => SORT_DESC])
             ->limit($limit)
             ->all();
+
+        return $versions;
     }
 
     public function currentVersion(Policy $policy): ?VersionRecord
@@ -213,8 +216,8 @@ class Policies extends Component
      */
     public function diff(?VersionRecord $from, ?VersionRecord $to): array
     {
-        $a = $this->lines($from?->plainText ?? '');
-        $b = $this->lines($to?->plainText ?? '');
+        $a = $this->lines($from->plainText ?? '');
+        $b = $this->lines($to->plainText ?? '');
 
         $lcs = $this->lcs($a, $b);
 
@@ -384,7 +387,7 @@ class Policies extends Component
 
     private function factLabel(string $key): string
     {
-        return Plugin::getInstance()->library->question($key)?->label ?? $key;
+        return Plugin::getInstance()->library->question($key)->label ?? $key;
     }
 
     private function uniqueHandle(string $base): string

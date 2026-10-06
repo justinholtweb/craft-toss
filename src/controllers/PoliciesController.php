@@ -3,7 +3,6 @@
 namespace justinholtweb\toss\controllers;
 
 use Craft;
-use craft\helpers\Json;
 use craft\web\Controller;
 use justinholtweb\toss\elements\Policy;
 use justinholtweb\toss\Plugin;

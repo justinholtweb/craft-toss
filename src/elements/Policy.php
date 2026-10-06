@@ -142,6 +142,7 @@ class Policy extends Element
         return true;
     }
 
+    /** @return PolicyQuery */
     public static function find(): ElementQueryInterface
     {
         return new PolicyQuery(static::class);
@@ -156,7 +157,7 @@ class Policy extends Element
         return $this->handle;
     }
 
-    protected static function defineSources(string $context = null): array
+    protected static function defineSources(?string $context = null): array
     {
         $sources = [
             [
@@ -189,7 +190,7 @@ class Policy extends Element
         return $sources;
     }
 
-    protected static function defineActions(string $source = null): array
+    protected static function defineActions(?string $source = null): array
     {
         return [
             [
@@ -288,7 +289,7 @@ class Policy extends Element
 
     public function prepareEditScreen(Response $response, string $containerId): void
     {
-        /** @var Response|CpScreenResponseBehavior $response */
+        /** @var CpScreenResponseBehavior $response @phpstan-ignore varTag.nativeType (the behavior is attached at runtime) */
         $response->crumbs([
             ['label' => Craft::t('toss', 'Toss'), 'url' => UrlHelper::cpUrl('toss/policies')],
             ['label' => Craft::t('toss', 'Policies'), 'url' => UrlHelper::cpUrl('toss/policies')],

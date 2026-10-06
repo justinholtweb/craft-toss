@@ -8,7 +8,7 @@
  * post as well as this page. A disclosure that only exists on a linked page has, in the FTC's
  * words, been placed where consumers will not see it.
  *
- * @var array<int, array<string, mixed>>
+ * Returns array<int, array<string, mixed>>.
  */
 
 $updated = '2026-08-19';
