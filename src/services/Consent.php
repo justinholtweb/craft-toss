@@ -342,7 +342,6 @@ class Consent extends Component
     public function renderTags(string $placement, ?int $siteId = null): string
     {
         $siteId ??= Craft::$app->getSites()->getCurrentSite()->id;
-        $state = $this->state($siteId);
 
         $immediate = '';
         $gated = [];
@@ -361,10 +360,10 @@ class Consent extends Component
             $gated[] = [
                 'key' => $script->key,
                 'category' => $script->category,
+                // Every gated tag ships, whatever this visitor decided, and none is marked as
+                // granted: the page may be served from a static cache to somebody else. The
+                // runtime releases them from the visitor's own state.
                 'html' => $script->renderedCode(),
-                // Sent so the runtime can inject without a round trip once a category is granted,
-                // including for a visitor who grants it later in the same page view.
-                'granted' => $state->allows($script->category),
             ];
         }
 
@@ -377,7 +376,11 @@ class Consent extends Component
         return $immediate . Html::tag('script', $json, [
             'type' => 'application/json',
             'class' => 'toss-tags',
-            'data' => ['placement' => $placement],
+            'data' => [
+                'placement' => $placement,
+                'cookie' => Plugin::getInstance()->getSettings()->consentCookieName,
+                'state-endpoint' => Craft::$app->getConfig()->getGeneral()->actionTrigger . '/toss/consent/state',
+            ],
         ]);
     }
 

@@ -1209,10 +1209,16 @@ check('recording a decision grants exactly what was chosen', function() use ($pl
 check('a decision makes the category allowed', fn() => $plugin->consent->allows('analytics', $siteId) === true);
 check('an undecided category stays denied', fn() => $plugin->consent->allows('marketing', $siteId) === false);
 
-check('a granted tag is marked granted in the island', function() use ($plugin, $siteId) {
+check('the island carries no visitor\'s state, so a cached copy is right for anybody', function() use ($plugin, $siteId) {
+    // A decision for analytics was recorded above; the island must not say so.
     $html = $plugin->consent->renderTags('head', $siteId);
 
-    return str_contains($html, '"granted":true') ?: 'nothing was marked granted';
+    if (str_contains($html, '"granted"')) {
+        return 'the island marks tags as granted for whoever rendered it';
+    }
+
+    return str_contains($html, 'data-state-endpoint=') && str_contains($html, 'data-cookie=')
+        ?: 'the runtime is not told where to look the state up';
 });
 
 check('stale consent asks again', function() use ($plugin) {
@@ -1331,6 +1337,27 @@ check('the consent panel drops a category with nothing in it', function() use ($
     $categories = $kit->categories($siteId);
 
     return !isset($categories['preferences']) ?: 'an empty category was offered';
+});
+
+check('the consent panel renders nobody\'s answer', function() use ($plugin, $enableKit, $siteId) {
+    $plugin->consent->record(['analytics', 'marketing'], 'test', $siteId);
+    $kit = $enableKit('cookie-consent');
+    $html = $kit->render(CookieConsentKit::PLACEMENT_BODY_END);
+
+    preg_match('/data-toss-config="([^"]+)"/', $html, $m);
+    $config = Json::decode(html_entity_decode($m[1] ?? '{}'));
+
+    foreach (['granted', 'decided', 'needsAsking'] as $key) {
+        if (array_key_exists($key, (array)$config)) {
+            return "the panel config carries $key";
+        }
+    }
+
+    if (preg_match('/<input[^>]*value="(analytics|marketing)"[^>]*checked/', $html)) {
+        return 'a category box was ticked for whoever rendered the page';
+    }
+
+    return !empty($config['stateEndpoint']) && !empty($config['cookie']) ?: Json::encode($config);
 });
 
 check('the consent panel offers decline as a real button', function() use ($enableKit) {
@@ -1465,15 +1492,29 @@ check('non-iframe content is left alone', function() use ($extension) {
     return $out === '<p>Nothing to gate</p>';
 });
 
-check('a granted category passes straight through', function() use ($extension) {
+check('a granted category is still held back, so a cached copy gates for everybody', function() use ($extension) {
+    // Analytics was granted above. The runtime releases it; the markup must not.
     $out = (string)$extension->gate('<iframe src="x"></iframe>', 'analytics');
 
-    return str_contains($out, '<iframe') ?: 'a granted embed was still gated';
+    return !str_contains($out, '<iframe') && str_contains($out, 'data-toss-embed="analytics"') ?: $out;
 });
 
 // ---------------------------------------------------------------------------------------------
 section('Renderer');
 // ---------------------------------------------------------------------------------------------
+
+check('the inlined runtime is one intact script element', function() use ($plugin) {
+    // A closing script tag anywhere in toss.js — even in a comment — ends the inline element
+    // early, and the runtime that shows the banner and releases the tags never runs.
+    $plugin->renderer->reset();
+    $html = $plugin->renderer->runtimeMarkup(true);
+    $plugin->renderer->reset();
+
+    $closings = substr_count(strtolower($html), '</script');
+
+    return $closings === 1 && substr_count(strtolower($html), '</style') <= 1
+        ?: "the runtime markup closes a script element $closings times";
+});
 
 check('the renderer serves the published text, not a fresh compile', function() use ($plugin, $siteId, $privacy, $answers) {
     $plugin->questionnaire->save(array_merge($answers, ['data.retention' => 'Twelve minutes.']), null);

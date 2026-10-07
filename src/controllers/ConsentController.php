@@ -56,6 +56,11 @@ class ConsentController extends Controller
         $plugin = Plugin::getInstance();
         $state = $plugin->consent->state();
 
+        // One visitor's answer. Nothing between here and the browser may keep it for another.
+        $headers = $this->response->getHeaders();
+        $headers->set('Cache-Control', 'no-store, private');
+        $headers->set('Vary', 'Cookie');
+
         return $this->asJson([
             'granted' => $state->granted,
             'decided' => $state->decided,

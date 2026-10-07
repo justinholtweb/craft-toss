@@ -88,8 +88,10 @@ class Renderer extends Component
 
         $this->_runtimeRendered = true;
 
-        $css = $this->asset('toss.css');
-        $js = $this->asset('toss.js');
+        // Inlined, so a closing tag anywhere in the file — a comment counts — would end the element
+        // early and leave the rest of the runtime as a syntax error. `<\/` means the same to JS.
+        $css = str_ireplace('</style', '<\\/style', $this->asset('toss.css'));
+        $js = str_ireplace('</script', '<\\/script', $this->asset('toss.js'));
 
         if ($css === '' && $js === '') {
             return '';

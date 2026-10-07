@@ -122,6 +122,18 @@ That keeps two questions answerable years later:
 {% for policy in craft.toss.outstanding() %}…{% endfor %}
 ```
 
+### Static caching
+
+The consent panel, the gated tags and `|tossGate` are safe to cache: the page carries nobody's
+answer, and the runtime works it out in the browser from the visitor's own cookie. A visitor with
+no cookie has not decided, which needs no request; otherwise the runtime asks
+`actions/toss/consent/state` once per browser tab session.
+
+`craft.toss.allows()`, `craft.toss.consent()` and `tossAllows()` are different: they answer for
+the request that rendered the template. On a statically cached page that is somebody else.
+Prefer putting the tag in the script inventory, or render the block uncached (for Blitz,
+`craft.blitz.includeDynamic()`).
+
 ### Gating embeds already in your content
 
 A consent kit that only gates its own inventory leaves the biggest tracker on most sites untouched:

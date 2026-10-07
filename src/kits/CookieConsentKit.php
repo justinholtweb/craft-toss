@@ -60,7 +60,6 @@ class CookieConsentKit extends Kit
     public function render(string $placement): string
     {
         $plugin = Plugin::getInstance();
-        $state = $plugin->consent->state($this->siteId());
         $categories = $this->categories();
 
         $rows = '';
@@ -70,10 +69,12 @@ class CookieConsentKit extends Kit
                 'type' => 'checkbox',
                 'name' => 'categories[]',
                 'value' => $key,
-                'checked' => $state->allows($key),
+                // Nobody's answer is rendered: the page may be served from a static cache to
+                // somebody else. The runtime ticks the boxes from the visitor's own state.
+                'checked' => $key === 'necessary',
                 'disabled' => $key === 'necessary',
                 'id' => 'toss-cat-' . $key,
-            ], static fn($v) => $v !== false && $v !== null));
+            ], static fn($v) => $v !== false));
 
             $rows .= Html::tag('div',
                 Html::tag('label', $checkbox . Html::tag('span', Html::encode($category['label'])), ['for' => 'toss-cat-' . $key])
@@ -97,6 +98,7 @@ class CookieConsentKit extends Kit
             'type' => 'button', 'class' => 'toss-consent__btn toss-consent__btn--save', 'data' => ['toss-consent' => 'save'],
         ]);
 
+        $actionTrigger = Craft::$app->getConfig()->getGeneral()->actionTrigger;
         $policy = $plugin->policies->findByType('cookies', $this->siteId());
         $link = $policy && $policy->publishedVersionId && $policy->getUrl()
             ? Html::a('Cookie policy', $policy->getUrl(), ['class' => 'toss-consent__link'])
@@ -119,12 +121,13 @@ class CookieConsentKit extends Kit
             ]),
             'data' => [
                 'toss-consent-root' => true,
+                // Only what is the same for every visitor. Whether to show the panel, and what is
+                // granted, comes from the visitor's cookie at runtime, so a statically cached copy
+                // of this page is still right for whoever it is served to.
                 'toss-config' => Json::encode([
-                    'revision' => $plugin->consent->currentRevision(),
-                    'endpoint' => Craft::$app->getConfig()->getGeneral()->actionTrigger . '/toss/consent/save',
-                    'decided' => $state->decided,
-                    'granted' => $state->granted,
-                    'needsAsking' => $state->needsAsking($plugin->consent->currentRevision()),
+                    'endpoint' => $actionTrigger . '/toss/consent/save',
+                    'stateEndpoint' => $actionTrigger . '/toss/consent/state',
+                    'cookie' => $plugin->getSettings()->consentCookieName,
                 ]),
             ],
             'hidden' => true,

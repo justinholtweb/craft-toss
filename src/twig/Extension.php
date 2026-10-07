@@ -54,7 +54,10 @@ class Extension extends AbstractExtension
     {
         $html = (string)$html;
 
-        if ($html === '' || Plugin::getInstance()->consent->allows($category)) {
+        // Held back even when this visitor has granted the category: the page may be served from
+        // a static cache to somebody who has not, and the runtime swaps it straight back in for
+        // anybody who has.
+        if ($html === '') {
             return Template::raw($html);
         }
 

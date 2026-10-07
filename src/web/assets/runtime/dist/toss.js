@@ -5,7 +5,7 @@
  * per response, but a site with Turbo or htmx can replace the body without a fresh page load.
  *
  * 1. Promote gated tags once their category is granted. The tags arrive as a JSON island rather
- *    than as `type="text/plain"` scripts, because a vendor snippet containing `</script>` would
+ *    than as `type="text/plain"` scripts, because a vendor snippet containing a closing script tag would
  *    terminate a text/plain block early and spray half a tag into the page.
  * 2. Show and record the consent decision.
  * 3. Show and remember dismissible bars.
@@ -15,7 +15,101 @@
   window.__tossRuntime = true;
 
   var STORE = 'toss.dismissed';
+  var STATE_MEMO = 'toss.state';
   var TOKEN_PATH = 'actions/toss/consent/token';
+  var DEFAULTS = { cookie: 'toss_consent', stateEndpoint: 'actions/toss/consent/state' };
+
+  /**
+   * The visitor's consent state is never read from the page.
+   *
+   * A page can be served from a static cache (Blitz, a CDN, Varnish) to somebody who is not the
+   * visitor it was rendered for, so anything personal baked into the markup is somebody else's
+   * answer. The state comes from the visitor's own cookie instead: no cookie means nobody has
+   * decided, which needs no request at all; a cookie is resolved by an uncached endpoint once per
+   * session, and remembered against the cookie's exact value so a new decision is never shadowed.
+   */
+  var UNDECIDED = { granted: ['necessary'], decided: false, needsAsking: true };
+  var pendingState = null;
+  var decidedHere = false; // a click on this page outranks a lookup still in flight
+
+  function readCookie(name) {
+    var parts = document.cookie ? document.cookie.split('; ') : [];
+    for (var i = 0; i < parts.length; i++) {
+      var eq = parts[i].indexOf('=');
+      if (parts[i].slice(0, eq) === name) { return parts[i].slice(eq + 1); }
+    }
+    return null;
+  }
+
+  function remembered(cookie) {
+    try {
+      var memo = JSON.parse(sessionStorage.getItem(STATE_MEMO) || 'null');
+      return memo && memo.cookie === cookie ? memo.state : null;
+    } catch (e) { return null; }
+  }
+
+  function remember(cookie, state) {
+    if (cookie === null) { return; }
+    try { sessionStorage.setItem(STATE_MEMO, JSON.stringify({ cookie: cookie, state: state })); } catch (e) { /* asked again next page */ }
+  }
+
+  /** Endpoint and cookie name, from the consent panel if there is one, else from a tag island. */
+  function runtimeSettings() {
+    var root = document.querySelector('[data-toss-consent-root]');
+    if (root) {
+      try {
+        var config = JSON.parse(root.getAttribute('data-toss-config') || '{}');
+        return { cookie: config.cookie || DEFAULTS.cookie, stateEndpoint: config.stateEndpoint || DEFAULTS.stateEndpoint };
+      } catch (e) { /* fall through */ }
+    }
+
+    var island = document.querySelector('script.toss-tags');
+    return {
+      cookie: (island && island.getAttribute('data-cookie')) || DEFAULTS.cookie,
+      stateEndpoint: (island && island.getAttribute('data-state-endpoint')) || DEFAULTS.stateEndpoint
+    };
+  }
+
+  function resolveState(settings) {
+    if (pendingState) { return pendingState; }
+
+    var cookie = readCookie(settings.cookie);
+
+    if (cookie === null) {
+      pendingState = Promise.resolve(UNDECIDED);
+      return pendingState;
+    }
+
+    var known = remembered(cookie);
+
+    if (known) {
+      pendingState = Promise.resolve(known);
+      return pendingState;
+    }
+
+    pendingState = fetch('/' + settings.stateEndpoint, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function (response) {
+      if (!response.ok) { throw new Error('state ' + response.status); }
+      return response.json();
+    }).then(function (data) {
+      var state = {
+        granted: Array.isArray(data.granted) ? data.granted : ['necessary'],
+        decided: !!data.decided,
+        needsAsking: !!data.needsAsking
+      };
+      remember(cookie, state);
+      return state;
+    }).catch(function () {
+      // Unknown is treated as undecided: nothing is released, and the visitor is asked. Better
+      // asked twice than silently assumed.
+      return UNDECIDED;
+    });
+
+    return pendingState;
+  }
 
   function dismissed() {
     try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { return []; }
@@ -136,7 +230,7 @@
     });
   }
 
-  function consent() {
+  function consent(settings) {
     var root = document.querySelector('[data-toss-consent-root]');
     if (!root) { return; }
 
@@ -146,13 +240,28 @@
     var endpoint = '/' + config.endpoint;
     var categories = root.querySelector('.toss-consent__categories');
 
-    if (config.needsAsking) { root.hidden = false; }
+    // The panel ships hidden and unticked for everybody; this visitor's answer fills it in.
+    resolveState(settings).then(function (state) {
+      if (decidedHere) { return; }
+      root.querySelectorAll('input[name="categories[]"]').forEach(function (input) {
+        input.checked = input.value === 'necessary' || state.granted.indexOf(input.value) !== -1;
+      });
+      if (state.needsAsking) { root.hidden = false; }
+    });
 
     function save(granted) {
       root.hidden = true;
       releaseTags(granted);
       releaseEmbeds(granted);
-      post(endpoint, { categories: granted }).catch(function () {
+
+      var state = { granted: granted, decided: true, needsAsking: false };
+      decidedHere = true;
+      pendingState = Promise.resolve(state);
+
+      post(endpoint, { categories: granted }).then(function (response) {
+        // The response has just rewritten the cookie; remember the answer against its new value.
+        if (response.ok) { remember(readCookie(settings.cookie), state); }
+      }).catch(function () {
         // The cookie is written server-side; if the request failed the banner comes back on the
         // next page, which is the right failure — better asked twice than silently assumed.
       });
@@ -192,8 +301,6 @@
         if (categories) { categories.hidden = false; }
       }
     });
-
-    if (Array.isArray(config.granted)) { releaseTags(config.granted); releaseEmbeds(config.granted); }
   }
 
   function acceptButtons() {
@@ -236,17 +343,17 @@
       csrf = { name: window.Craft.csrfTokenName, token: window.Craft.csrfTokenValue };
     }
 
+    var settings = runtimeSettings();
+
     bars();
-    consent();
+    consent(settings);
     acceptButtons();
 
-    // Sites with no consent kit still have gated tags if somebody categorised a script — release
-    // whatever the server already marked as granted.
-    document.querySelectorAll('script.toss-tags').forEach(function (island) {
-      var tags;
-      try { tags = JSON.parse(island.textContent || '[]'); } catch (e) { return; }
-      var granted = tags.filter(function (t) { return t.granted; }).map(function (t) { return t.category; });
-      if (granted.length) { releaseTags(granted); releaseEmbeds(granted); }
+    // Gated tags and embeds are released from the visitor's own state, with or without a panel.
+    resolveState(settings).then(function (state) {
+      if (decidedHere) { return; }
+      releaseTags(state.granted);
+      releaseEmbeds(state.granted);
     });
   }
 

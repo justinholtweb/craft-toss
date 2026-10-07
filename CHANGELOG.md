@@ -1,5 +1,25 @@
 # Release Notes for Toss
 
+## 5.0.2 - 2026-10-07
+
+### Fixed
+- The front-end runtime never ran. It is inlined into the page, and a comment in it contained a
+  closing script tag, which ended the element early and left the rest as a syntax error — so the
+  consent panel never appeared and no gated tag was ever released. The comment is reworded, and
+  closing tags are now escaped whenever the runtime is inlined, so it cannot happen again.
+- Consent was wrong on statically cached pages (Blitz, a CDN, Varnish). The panel, the tag
+  islands and `|tossGate` were rendered with the consent state of whichever visitor the page was
+  first generated for, and the runtime trusted it — so everybody could be served one person's
+  answer. Nothing about a visitor is rendered into the page any more: the runtime reads the
+  visitor's own cookie, asks nobody when there is none, and otherwise resolves it once per
+  session from `toss/consent/state`, which now sends `Cache-Control: no-store, private`.
+- `|tossGate` now always holds an embed back and lets the runtime release it, even when the
+  visitor rendering the page has granted the category.
+
+### Changed
+- `craft.toss.allows()`, `craft.toss.consent()` and `tossAllows()` still read the current request,
+  so their output must not be cached for other visitors. See *Static caching* in the usage docs.
+
 ## 5.0.1 - 2026-10-06
 
 > {warning} Custom script code is now admin-only: users with **Manage cookie scripts and kits** can
